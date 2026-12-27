@@ -21,27 +21,10 @@ const other = (r, a, ...no) => pick(r, a.filter(v => !no.includes(v)));
 
 /* ---------- 圖片 ---------- */
 const IMG = {};           // key → HTMLImageElement 或 canvas
-const svgURI = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('圖片讀不到')); i.src = src; });
 
-const face = (skin, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="${skin}"/><path d="M100 8a92 92 0 0 1 0 184 92 92 0 0 0 60-92 92 92 0 0 0-60-92z" fill="#000" opacity=".07"/><g fill="none" stroke="#33251c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
-const eye = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#33251c" stroke="none"/>`;
-const SVGS = {
-  開心: face('#ffd34f', `<path d="M52 84q14-18 28 0M120 84q14-18 28 0"/><path d="M54 116q46 58 92 0z" fill="#8e2a2a"/><path d="M78 146q22-14 44 0" stroke="#ef8a8a" stroke-width="9"/>`),
-  難過: face('#9cc4ee', `<path d="M48 70l28-12M152 70l-28-12"/>${eye(66, 92)}${eye(134, 92)}<path d="M62 150q38-38 76 0"/><path d="M134 108q-13 20 0 25 13-5 0-25z" fill="#3c86d8" stroke="none"/>`),
-  生氣: face('#f28066', `<path d="M44 64l36 18M156 64l-36 18" stroke-width="10"/>${eye(68, 98)}${eye(132, 98)}<path d="M64 146h72l-8-16H72z" fill="#fff"/><path d="M88 131v14M112 131v14" stroke-width="4"/>`),
-  驚訝: face('#ffe08e', `<path d="M48 56q16-14 32-2M152 56q-16-14-32-2"/><circle cx="66" cy="90" r="16" fill="#fff"/><circle cx="134" cy="90" r="16" fill="#fff"/>${eye(66, 90, 6)}${eye(134, 90, 6)}<ellipse cx="100" cy="144" rx="17" ry="24" fill="#8e2a2a"/>`),
-  太陽: `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200"><g fill="#f6a21c">${Array.from({ length: 12 }, (_, i) => `<path d="M88 42L100 6l12 36z" transform="rotate(${i * 30} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="54" fill="#ffcf33"/><path d="M100 46a54 54 0 0 1 0 108 62 62 0 0 0 30-54 62 62 0 0 0-30-54z" fill="#f6a21c" opacity=".45"/></svg>`,
-  月亮: `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#24346f"/><path d="M118 34a68 68 0 1 0 48 100 56 56 0 0 1-48-100z" fill="#ffe08a"/><g fill="#fff"><path d="M146 50l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><circle cx="160" cy="104" r="4"/><circle cx="124" cy="92" r="3"/><circle cx="44" cy="46" r="3"/></g></svg>`,
-  石頭: hand(`<rect x="46" y="66" width="108" height="86" rx="32"/><rect x="46" y="54" width="30" height="58" rx="15"/><rect x="72" y="48" width="30" height="62" rx="15"/><rect x="98" y="50" width="30" height="60" rx="15"/><rect x="124" y="56" width="30" height="54" rx="15"/><rect x="50" y="104" width="78" height="30" rx="15"/>`),
-  剪刀: hand(`<rect x="66" y="8" width="29" height="108" rx="14.5" transform="rotate(-15 80 110)"/><rect x="101" y="8" width="29" height="108" rx="14.5" transform="rotate(15 116 110)"/><rect x="50" y="88" width="98" height="78" rx="32"/><rect x="118" y="88" width="30" height="46" rx="15"/><rect x="50" y="112" width="68" height="29" rx="14.5" transform="rotate(8 84 126)"/>`),
-  布: hand(`<rect x="50" y="34" width="26" height="92" rx="13" transform="rotate(-10 63 120)"/><rect x="75" y="14" width="26" height="110" rx="13" transform="rotate(-3 88 120)"/><rect x="101" y="16" width="26" height="108" rx="13" transform="rotate(4 114 120)"/><rect x="126" y="36" width="25" height="90" rx="12.5" transform="rotate(12 138 120)"/><rect x="26" y="88" width="27" height="78" rx="13.5" transform="rotate(-42 40 150)"/><rect x="52" y="92" width="96" height="82" rx="34"/>`, `<path d="M56 100h88v40H56z" fill="#f7c9a0" stroke="none"/><path d="M72 128q26 14 40 34M84 116q30 2 52 14" stroke-width="4"/>`)
-};
-function hand(parts, extra = '') { return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200"><path d="M66 150h66v50H66z" fill="#26337a"/><path d="M60 172h78v14H60z" fill="#fff" opacity=".85"/><g fill="#f7c9a0" stroke="#6b3f22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${parts}${extra}</g></svg>`; }
-
 async function loadAssets(){
-  const jobs = [...Object.entries(window.ART), ...Object.entries(SVGS).map(([k, s]) => [k, svgURI(s)])];
-  await Promise.all(jobs.map(async ([k, s]) => { IMG[k] = await loadImg(s); }));
+  await Promise.all(Object.entries(window.ART).map(async ([k, s]) => { IMG[k] = await loadImg(s); }));
 }
 /* 水果變色：保留明暗，把整顆染成指定顏色 */
 function tinted(name, col){
@@ -93,7 +76,7 @@ const TYPES = {
   arrow:{ name:'箭頭指哪邊', cue:'說出箭頭「指的方向」', rule:'不管箭頭在哪裡，說它指的方向', tip:'改成用手指方向，或轉頭看那個方向。', like:'說它的位置', src:'空間 Stroop',
     make(r, b, c, same){ const D = ['左', '右', '上', '下'], d = pick(r, D), opp = { 左:'右', 右:'左', 上:'下', 下:'上' }[d], at = same ? d : r() < .7 ? opp : other(r, D, d);
       const s = Math.min(b.h * .46, b.w * .3), px = { 左:.03, 右:.97, 上:.5, 下:.5 }[at], py = { 左:.5, 右:.5, 上:.04, 下:.96 }[at], fw = Math.min(b.w, b.h * 2.1), fx = (b.w - fw) / 2;
-      return { els:[{ id:'場地', type:'rect', x:fx, y:0, w:fw, h:b.h, r:36, fill:'@soft', stroke:'@line', sw:4, anim:'none' }, { id:'箭頭', type:'arrow', dir:d, x:fx + (fw - s) * px, y:(b.h - s) * py, w:s, h:s, fill:'#1f5fd0', anim:'pop', idle:1 }],
+      return { els:[{ id:'場地', type:'rect', x:fx, y:0, w:fw, h:b.h, r:36, fill:'@soft', stroke:'@line', sw:4, anim:'none' }, P('箭頭', '箭頭' + d, fx + (fw - s) * px, (b.h - s) * py, s, s, { anim:'pop' })],
         answer:d, wrong:at, sig:d + at }; } },
   daynight:{ name:'日夜顛倒', cue:'太陽說「晚上」　月亮說「白天」', rule:'看到太陽說晚上，看到月亮說白天', tip:'規則簡單、不必識字，幼兒園到長者都能玩。', like:'照圖說', src:'Gerstadt 1994',
     make(r, b){ const s = r() < .5, z = Math.min(b.h, b.w); return { els:[P(s ? '太陽' : '月亮', s ? '太陽' : '月亮', (b.w - z) / 2, (b.h - z) / 2, z, z, { anim:'up' })], answer:s ? '晚上' : '白天', wrong:s ? '白天' : '晚上', sig:'' + s + r().toFixed(1) }; } },
@@ -192,32 +175,26 @@ function rulePage(ty, D, gen){
     T('提醒', '一起大聲說出來，說錯沒關係，慢慢來', 110, 950, 1700, 80, 44, { align:'left', color:'@sub', bold:false, anim:'fade', from:4.6 }));
   return { key:'rule/' + ty, kind:'rule', ty, name:D.name + '　規則', dur:8.5, els, note:`規則：${D.rule}\n常見的錯：${D.like}\n帶領提示：${D.tip}` };
 }
+/* 開場說明：三頁圖文，字少、圖大 */
 function infoPages(){
-  const card = (i, h, t, s) => { const x = 110 + (i % 2) * 865, y = 250 + Math.floor(i / 2) * 385; return [
-    { id:'卡片' + (i + 1), type:'rect', x, y, w:835, h:355, r:28, fill:'@soft', stroke:'@line', sw:3, anim:'up', from:.4 + i * .5 },
-    T('重點' + (i + 1), h, x + 40, y + 28, 755, 76, 54, { align:'left', color:'@accent', anim:'up', from:.5 + i * .5 }),
-    T('說明' + (i + 1), t, x + 40, y + 110, 755, 160, 42, { align:'left', color:'@ink', bold:false, anim:'up', from:.5 + i * .5 }),
-    T('出處' + (i + 1), s, x + 40, y + 284, 755, 46, 28, { align:'left', color:'@sub', bold:false, anim:'fade', from:.7 + i * .5 })]; };
+  const H = t => T('標題', t, 110, 50, 1700, 150, 108, { align:'left', color:'@ink', anim:'left' });
+  const trio = (list, foot) => [...list.flatMap(([key, big, small], i) => { const x = 110 + i * 580, d = .4 + i * 1.3; return [
+    P('插圖' + (i + 1), key, x, 230, 540, 440, { anim:'pop', from:d }),
+    T('重點' + (i + 1), big, x, 690, 540, 110, 80, { color:'@accent', anim:'up', from:d + .2 }),
+    T('說明' + (i + 1), small, x, 800, 540, 80, 46, { color:'@ink', bold:false, anim:'up', from:d + .3 })]; }),
+    T('小提醒', foot, 110, 930, 1700, 90, 50, { fill:'@soft', color:'@ink', r:24, anim:'fade', from:4.4 })];
   return [
-    { key:'info/1', kind:'info', name:'什麼是 Stroop', dur:10, note:'請大家先唸出左邊的字，再說出字的顏色。多數人第二次會慢下來。', els:[
-      T('標題', '什麼是 Stroop 效應？', 110, 60, 1700, 140, 104, { align:'left', color:'@ink', anim:'left' }),
-      { id:'示範底', type:'rect', x:110, y:250, w:700, h:680, r:40, fill:'@soft', stroke:'@line', sw:4, anim:'fade' },
-      T('示範字', '紅', 110, 250, 700, 680, 560, { color:COLORS.藍, anim:'pop', from:.4 }),
-      T('說明一', '唸字，很快', 890, 260, 920, 120, 84, { align:'left', color:'@ink', anim:'up', from:1.4 }),
-      T('說明二', '說顏色，就卡住了', 890, 390, 920, 120, 84, { align:'left', color:'#e0262d', anim:'up', from:2.6 }),
-      T('說明三', '認字已經太熟練，腦袋會自動唸出來。要說對顏色，得先忍住唸字的衝動，這就是「抑制功能」。', 890, 550, 920, 260, 54, { align:'left', color:'@ink', bold:false, anim:'up', from:4 }),
-      T('出處', '心理學家 J. R. Stroop 在 1935 年發表', 890, 850, 920, 70, 38, { align:'left', color:'@sub', bold:false, anim:'fade', from:5 })] },
-    { key:'info/2', kind:'info', name:'研究怎麼用', dur:14, note:'這些是研究發現，不代表玩遊戲就能診斷或治療。', els:[
-      T('標題', '研究上怎麼用？', 110, 60, 1700, 140, 104, { align:'left', color:'@ink', anim:'left' }),
-      ...card(0, '了解執行功能', '失憶型輕度認知障礙者，抗干擾表現平均比同齡者差，差距中等。', 'Rabi 等，2020，統合分析'),
-      ...card(1, '看見年齡的影響', '長者答得慢，多半是整體速度變慢，不一定是抑制特別差。', 'Verhaeghen 1998；Rey-Mermet 2018'),
-      ...card(2, '練習會進步', '長者反覆練習後，受到的干擾也會變小。', 'Davidson 等，2003'),
-      ...card(3, '動腦加動身體', '兩者一起做，對抑制能力有小幅幫助，長者較明顯。', 'Dhir 等，2021，統合分析')] },
-    { key:'info/3', kind:'info', name:'開始前的約定', dur:9, note:'練習的進步主要出現在練習過的作業，不要承諾可以預防失智。', els:[
-      T('標題', '開始前，三個約定', 110, 60, 1700, 140, 104, { align:'left', color:'@ink', anim:'left' }),
-      ...[['慢慢來', '先求說對，再求快'], ['說錯很正常', '會卡住，代表大腦正在踩煞車'], ['一起玩', '可以小聲提示旁邊的人']].flatMap(([a, z], i) => [
-        T('約定' + (i + 1), a, 110, 270 + i * 235, 640, 200, 82, { fill:'@accent', color:'#ffffff', r:30, anim:'left', from:.5 + i * .8 }),
-        T('約定說明' + (i + 1), z, 800, 270 + i * 235, 1010, 200, 64, { align:'left', color:'@ink', anim:'right', from:.7 + i * .8 })])] }];
+    { key:'intro/1', kind:'info', name:'先試試看', dur:9, note:'請大家先唸出這個字，再說出它的顏色。多數人第二次會慢下來，那一下就是在忍住。', els:[
+      H('先試試看：這是什麼顏色？'),
+      { id:'示範底', type:'rect', x:110, y:240, w:760, h:740, r:40, fill:'@soft', stroke:'@line', sw:4, anim:'fade' },
+      T('示範字', '紅', 110, 240, 760, 740, 600, { color:COLORS.藍, anim:'pop', from:.4 }),
+      P('插圖', '步驟忍', 1080, 230, 560, 470, { anim:'up', from:2.4 }),
+      T('說明一', '差點說成「紅」？', 910, 715, 900, 120, 92, { color:'#e0262d', anim:'up', from:2.8 }),
+      T('說明二', '忍住那一下，就是在練「抑制功能」', 910, 850, 900, 110, 54, { color:'@ink', anim:'up', from:4 })] },
+    { key:'intro/2', kind:'info', name:'有什麼好處', dur:8, note:'這是動腦活動，不是診斷或治療。練習的進步主要出現在練習過的玩法，不要承諾可以預防失智。', els:[
+      H('玩這個，練什麼？'), ...trio([['好處停', '停一下', '先想，再行動'], ['好處聽', '更專心', '聽清楚、看清楚規則'], ['好處笑', '一起笑', '動腦也動嘴巴']], '研究發現：同一種玩法多練幾次，會愈來愈順')] },
+    { key:'intro/3', kind:'info', name:'遊戲怎麼玩', dur:8, note:'帶大家一起做一次動作：看、忍住、說出來。', els:[
+      H('怎麼玩？三個步驟'), ...trio([['步驟看', '1 看', '先看清楚題目'], ['步驟忍', '2 忍住', '別急著說第一個答案'], ['步驟說', '3 說出來', '照規則大聲回答']], '說錯沒關係，慢慢來，大家一起玩')] }];
 }
 
 /* ---------- 繪圖 ---------- */
@@ -255,7 +232,6 @@ function drawEl(x, e, th, prog, frac){
     f.lines.forEach((l, i) => x.fillText(l, tx, y0 + i * lh));
   } else if (e.type === 'rect') { rr(x, e); if (e.fill) { x.fillStyle = col(e.fill, th); x.fill(); } if (e.stroke) { x.lineWidth = e.sw; x.strokeStyle = col(e.stroke, th); x.stroke(); }
   } else if (e.type === 'bar') { if (frac > 0) { rr(x, { ...e, w:Math.max(e.h, e.w * frac) }); x.fillStyle = frac < .25 ? '#e0262d' : col(e.fill, th); x.fill(); }
-  } else if (e.type === 'arrow') { x.save(); x.translate(e.x + e.w / 2, e.y + e.h / 2); x.rotate({ 右:0, 下:1, 左:2, 上:3 }[e.dir] * Math.PI / 2); const a = e.w / 2; x.beginPath(); x.moveTo(-a, -a * .5); x.lineTo(0, -a * .5); x.lineTo(0, -a); x.lineTo(a, 0); x.lineTo(0, a); x.lineTo(0, a * .5); x.lineTo(-a, a * .5); x.closePath(); x.fillStyle = col(e.fill, th); x.fill(); x.restore();
   } else if (e.type === 'img') { const c = contain(e); if (c) x.drawImage(c.i, c.x, c.y, c.w, c.h); else { x.strokeStyle = th.line; x.lineWidth = 4; x.strokeRect(e.x, e.y, e.w, e.h); } }
 }
 /* t＝這一頁經過的秒數；still＝不跑動畫（縮圖、編輯用），值為 'q' 或 'a' */

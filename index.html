@@ -14,17 +14,21 @@
   <div class="ink" aria-label="用錯誤顏色印刷的紅、藍、黃、綠四個字"><b style="--c:#1f5fd0">紅</b><b style="--c:#e0262d">藍</b><b style="--c:#1c9a4b">黃</b><b style="--c:#8439b5">綠</b></div>
   <div class="intro">
     <h1>Stroop 動畫教案生成器</h1>
-    <p>先唸出這四個字，再說出它們的顏色。第二次是不是卡住了？那一下「忍住」，就是抑制功能。</p>
-    <p class="go"><a class="btn main" href="#make">開始做教案</a><a class="btn" href="#study">先看研究怎麼說</a></p>
+    <p>說出這四個字的「顏色」。卡住了嗎？忍住那一下，就是在練抑制功能。</p>
+    <p class="go"><a class="btn main" href="#make">開始做教案</a></p>
   </div>
 </header>
 
-<section class="study" id="study">
-  <div class="in">
-    <h2>Stroop 研究告訴我們什麼</h2>
-    <p class="lead">唸字太熟練，會自動跑出來。要說出顏色，得先壓住唸字的衝動。這個現象由 J. R. Stroop 在 1935 年發表，之後發展出數字、圖片、方向等許多版本。</p>
-    <div class="facts" id="facts"></div>
-    <p class="warn"><b>請留意：</b>這個工具是團體活動教材，不是標準化測驗，不能用來篩檢或診斷，也不要承諾可以預防失智。</p>
+<section class="quick">
+  <div class="in two">
+    <div><h2>玩這個，練什麼</h2><div class="trio">
+      <figure><img data-art="好處停" alt="阿嬤在紅燈前停下來"><figcaption><b>停一下</b>先想，再行動</figcaption></figure>
+      <figure><img data-art="好處聽" alt="阿嬤專心聽人說話"><figcaption><b>更專心</b>聽清楚規則</figcaption></figure>
+      <figure><img data-art="好處笑" alt="三位長輩一起拍手大笑"><figcaption><b>一起笑</b>動腦也動嘴巴</figcaption></figure></div></div>
+    <div><h2>怎麼玩</h2><div class="trio">
+      <figure><img data-art="步驟看" alt="阿嬤專心往前看"><figcaption><b>1 看</b>看清楚題目</figcaption></figure>
+      <figure><img data-art="步驟忍" alt="阿嬤掩住嘴巴忍住不說"><figcaption><b>2 忍住</b>別急著說</figcaption></figure>
+      <figure><img data-art="步驟說" alt="阿嬤舉手大聲回答"><figcaption><b>3 說出來</b>照規則回答</figcaption></figure></div></div>
   </div>
 </section>
 
@@ -58,7 +62,7 @@
         <div class="sw" id="theme" role="group" aria-label="底色"></div>
         <div class="chips" id="colors" role="group" aria-label="字色玩法使用的顏色"></div>
         <p class="hint">字色玩法用到的顏色，至少留 3 種。學員分不清某個顏色時，可以關掉它。</p>
-        <div class="checks"><label><input type="checkbox" id="cover">封面</label><label><input type="checkbox" id="info">研究說明 3 頁</label><label><input type="checkbox" id="rules">規則示範頁</label><label><input type="checkbox" id="end">結尾</label><label><input type="checkbox" id="sound">音效</label></div>
+        <div class="checks"><label><input type="checkbox" id="cover">封面</label><label><input type="checkbox" id="info">圖文說明 3 頁</label><label><input type="checkbox" id="rules">規則示範頁</label><label><input type="checkbox" id="end">結尾</label><label><input type="checkbox" id="sound">音效</label></div>
       </fieldset>
     </form>
 
@@ -105,13 +109,21 @@
     <div><h3>用動作代替說話</h3><p>不方便說話的人，可以指方向、舉牌、拍手或出拳。能坐著做的，就坐著做。</p></div>
     <div><h3>說錯是正常的</h3><p>說錯時請全班一起說一次正確答案，不要單獨點出是誰錯。</p></div>
   </div>
-  <h2>參考文獻</h2><ol class="refs" id="refs"></ol>
-  <p class="src">文獻資料取自 PubMed（Stroop 1935 除外）。</p>
+  <p class="warn"><b>請留意：</b>這是團體活動教材，不是標準化測驗，不能用來篩檢或診斷，也不要承諾可以預防失智。</p>
+</div></section>
+<section class="study" id="study"><div class="in">
+  <details><summary>想多了解：Stroop 的研究與參考文獻</summary>
+    <p class="lead">這個現象由 J. R. Stroop 在 1935 年發表，之後發展出數字、圖片、方向等許多版本。</p>
+    <div class="facts" id="facts"></div>
+    <h3>參考文獻</h3><ol class="refs" id="refs"></ol>
+    <p class="src">文獻資料取自 PubMed（Stroop 1935 除外）。</p>
+  </details>
 </div></section>
 <div id="toast" role="status" hidden></div>
 <script src="lib/pptxgen.bundle.js"></script>
 <script src="lib/mp4-muxer.js"></script>
 <script src="art.js"></script>
+<script src="icons.js"></script>
 <script src="engine.js"></script>
 <script src="export.js"></script>
 <script src="app.js"></script>

@@ -26,6 +26,7 @@ const REFS = [
   ['Williams JM, Mathews A, MacLeod C. The emotional Stroop task and psychopathology. Psychol Bull. 1996;120(1):3-24.', '10.1037/0033-2909.120.1.3'],
   ['Henik A, Tzelgov J. Is three greater than five: the relation between physical and semantic size in comparison tasks. Mem Cognit. 1982;10(4):389-395.', '10.3758/bf03202431'],
   ['Szűcs D, et al. Real-time tracking of motor response activation and response competition in a Stroop task in young children. J Cogn Neurosci. 2009;21(11):2195-2206.', '10.1162/jocn.2009.21220']];
+for (const i of document.querySelectorAll('img[data-art]')) i.src = window.ART[i.dataset.art];
 $('facts').append(...FACTS.map(([h, t, d, s, doi]) => mk('div', {}, mk('h3', { textContent:h }), mk('p', { textContent:t }), mk('p', { className:'do', textContent:d }), mk('a', { href:DOI(doi), target:'_blank', rel:'noopener', textContent:s }))));
 $('refs').append(...REFS.map(([t, d]) => mk('li', {}, t + ' ', mk('a', { href:DOI(d), target:'_blank', rel:'noopener', textContent:d }))));
 

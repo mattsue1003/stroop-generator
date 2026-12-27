@@ -18,7 +18,6 @@ function addEl(slide, e, th, S){
     slide.addText(String(e.text).split('\n').map((t, i, a) => ({ text:t, options:{ breakLine:i < a.length - 1 } })), { ...o, shape:box ? S.roundRect : S.rect, ...(box ? { fill, line, rectRadius:rad } : {}),
       fontFace:PPTFONT, fontSize:Math.max(8, Math.round(f.size / 2 * 10) / 10), bold:e.bold !== false, color:hex(inkOn(e, th)), align:e.align || 'center', valign:'middle', margin:[pad / 2, pad / 2, 0, 0], wrap:f.lines.length > 1, lineSpacingMultiple:f.lines.length > 1 ? 1.0 : undefined });
   } else if (e.type === 'rect' || e.type === 'bar') slide.addShape(rad ? S.roundRect : S.rect, { ...o, ...(fill ? { fill } : {}), ...(line ? { line } : {}), ...(rad ? { rectRadius:rad } : {}) });
-  else if (e.type === 'arrow') slide.addShape({ 右:S.rightArrow, 左:S.leftArrow, 上:S.upArrow, 下:S.downArrow }[e.dir], { ...o, fill });
   else if (e.type === 'img') { const c = contain(e); if (c) slide.addImage({ data:pngOf(e.key), x:inch(c.x), y:inch(c.y), w:inch(c.w), h:inch(c.h), objectName:e.id, altText:e.id }); }
 }
 /* PowerPoint 動畫 XML */

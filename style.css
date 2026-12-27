@@ -19,7 +19,10 @@ button:disabled{opacity:.45;cursor:default}
 .lead{max-width:46em;margin-top:14px;color:#e3e7fb}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 32px;margin:36px 0 34px}
 .facts h3{margin-bottom:6px}.facts p{color:#e3e7fb;font-size:16px}.facts .do{color:#ffd95c;font-weight:700;margin-top:8px}.facts a{color:#c4cdfb;font-size:14px}
-.warn{background:#fff;color:var(--ink);padding:14px 20px;border-radius:8px}
+.study summary{font-size:clamp(20px,2.2vw,26px);font-weight:900;cursor:pointer;min-height:44px;display:list-item}.study .refs a{color:#c4cdfb}.study h3{margin-bottom:8px}
+.quick{background:#fff3c9;padding:clamp(28px,3.4vw,48px) max(4vw,16px)}.quick .two{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px;max-width:1440px}.quick h2{font-size:clamp(26px,2.8vw,36px)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}.trio figure{margin:0;text-align:center}.trio img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.trio figcaption{font-size:16px;line-height:1.4;margin-top:8px}.trio b{display:block;font-size:24px;color:var(--navy)}
+.warn{background:var(--soft);color:var(--ink);padding:14px 20px;border-radius:8px}
 #make{padding:clamp(36px,5vw,72px) max(3vw,16px);max-width:1560px;margin:auto}
 .head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-bottom:24px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.presets span{color:var(--sub)}
@@ -54,9 +57,9 @@ fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 24px;padding:14px 0
 .out{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.out>div:not(.prog){background:var(--soft);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}.out p{font-size:16px;flex:1}.out .seg{background:#fff}
 .mine{margin-top:28px;font-size:16px}.mine .pics{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.pics input{min-height:44px;padding:6px 10px;border:1.5px solid #a9a8a2;border-radius:8px;width:100%}
 .prog{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center}.prog div{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--navy)}
-.lead2{background:#fff3c9;padding:clamp(36px,5vw,72px) max(5vw,16px)}.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:24px 0 52px}.how h3{margin-bottom:6px}
+.lead2{background:#fff;border-top:2px solid var(--line);padding:clamp(36px,5vw,72px) max(5vw,16px)}.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:24px 0 32px}.how h3{margin-bottom:6px}
 .refs{padding-left:1.6em;font-size:15px;line-height:1.6;columns:2;column-gap:48px;overflow-wrap:anywhere}.refs li{break-inside:avoid;margin-bottom:8px}.refs a{color:var(--navy)}.src{font-size:14px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:8px;z-index:80;max-width:90vw}
-@media(max-width:1180px){.work{grid-template-columns:minmax(0,1fr)}.stagewrap{order:-1}.set{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.types{grid-template-columns:repeat(4,minmax(0,1fr))}.facts,.how{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.intro,.set,.out,.facts,.how{grid-template-columns:minmax(0,1fr)}.types{grid-template-columns:1fr 1fr;gap:10px}.refs{columns:1}.hud #full{margin-left:0}.prog{grid-template-columns:1fr auto}.prog div{grid-column:1/-1}}
+@media(max-width:1180px){.quick .two{grid-template-columns:minmax(0,1fr)}.work{grid-template-columns:minmax(0,1fr)}.stagewrap{order:-1}.set{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.types{grid-template-columns:repeat(4,minmax(0,1fr))}.facts,.how{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.trio{gap:10px}.trio b{font-size:20px}.trio figcaption{font-size:14px}.intro,.set,.out,.facts,.how{grid-template-columns:minmax(0,1fr)}.types{grid-template-columns:1fr 1fr;gap:10px}.refs{columns:1}.hud #full{margin-left:0}.prog{grid-template-columns:1fr auto}.prog div{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
