@@ -43,7 +43,7 @@
       <fieldset><legend>節奏與題數</legend>
         <label class="rng">每題思考時間 <output id="secO"></output><input type="range" id="sec" min="1" max="15" step="0.5"></label>
         <label class="rng">答案停留 <output id="ansO"></output><input type="range" id="ans" min="1" max="8" step="0.5"></label>
-        <label class="rng">每種玩法的頁數 <output id="countO"></output><input type="range" id="count" min="2" max="20"></label>
+        <label class="rng">題目頁數 <output id="countO"></output><input type="range" id="count" min="2" max="20"></label>
         <div class="row"><span>每頁幾題</span><div class="seg" id="grid" role="group" aria-label="每頁幾題"><button data-v="1">1 題</button><button data-v="4">4 題接龍</button><button data-v="8">8 題接龍</button></div></div>
         <div class="row"><span>難度</span><div class="seg" id="same" role="group" aria-label="難度"><button data-v="0.5">暖身</button><button data-v="0.2">標準</button><button data-v="0">挑戰</button></div></div>
         <p class="hint" id="sameHint"></p>
@@ -60,9 +60,9 @@
       </fieldset>
       <fieldset><legend>畫面</legend>
         <div class="sw" id="theme" role="group" aria-label="底色"></div>
-        <div class="chips" id="colors" role="group" aria-label="字色玩法使用的顏色"></div>
-        <p class="hint">字色玩法用到的顏色，至少留 3 種。學員分不清某個顏色時，可以關掉它。</p>
-        <div class="checks"><label><input type="checkbox" id="cover">封面</label><label><input type="checkbox" id="info">圖文說明 3 頁</label><label><input type="checkbox" id="rules">規則示範頁</label><label><input type="checkbox" id="end">結尾</label><label><input type="checkbox" id="sound">音效</label></div>
+        <div id="colorSet"><div class="chips" id="colors" role="group" aria-label="字色玩法使用的顏色"></div>
+        <p class="hint">字色玩法用到的顏色，至少留 3 種。學員分不清某個顏色時，可以關掉它。</p></div>
+        <div class="checks"><label><input type="checkbox" id="cover">封面</label><label><input type="checkbox" id="info">圖文說明 2 頁</label><label><input type="checkbox" id="rules">規則示範頁</label><label><input type="checkbox" id="end">結尾</label><label><input type="checkbox" id="sound">音效</label></div>
       </fieldset>
     </form>
 
@@ -92,7 +92,7 @@
         <div class="prog" id="prog" hidden role="status"><div><i></i></div><span></span><button class="btn" id="cancel">取消</button></div>
       </div>
       <fieldset class="mine"><legend>自己的圖片</legend>
-        <p class="hint">會出現在「圖和字不一樣」。選圖後替它取名字，放 3 張以上就只用您的圖。</p>
+        <p class="hint">加入後會切換到「圖和字不一樣」。選圖後替它取名字，放 3 張以上就只用您的圖。</p>
         <label class="btn file">加入圖片<input type="file" id="picF" accept="image/*" multiple></label>
         <div class="pics" id="pics"></div>
       </fieldset>

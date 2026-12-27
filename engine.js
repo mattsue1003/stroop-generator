@@ -53,55 +53,55 @@ const REAL = { 香蕉:'綠紅', 蘋果:'綠黃橘', 草莓:'橘', 番茄:'綠黃
 const BITS = { 2:'111001111100111', 3:'111001111001111', 4:'101101111001001', 5:'111100111001111', 6:'111100111101111', 7:'111001001001001', 8:'111101111101111', 9:'111101111001111' };
 
 const TYPES = {
-  color:{ name:'字色不合', cue:'說出字的「顏色」', rule:'不要唸字，說出字是什麼顏色', tip:'最經典的 Stroop。先全班唸一次字，再說一次顏色，感受差別。', like:'唸字', src:'Stroop 1935',
+  color:{ steps:['看字的顏色', '別唸出字', '說出顏色'], name:'字色不合', cue:'說出字的「顏色」', rule:'不要唸字，說出字是什麼顏色', tip:'最經典的 Stroop。先全班唸一次字，再說一次顏色，感受差別。', like:'唸字', src:'Stroop 1935',
     make(r, b, c, same){ const w = pick(r, c.colors), k = same ? w : other(r, c.colors, w);
       return { els:[T('字', w, 0, 0, b.w, b.h, Math.min(b.h * .98, b.w * .9), { color:COLORS[k], anim:pick(r, ['pop', 'down', 'left', 'right']) })], answer:k + '色', wrong:w, sig:w + k }; } },
-  switch:{ name:'看框換規則', cue:'沒有框：說顏色　有框：唸字', rule:'沒有框說顏色，有框就改成唸字', tip:'兩個規則一直換，難度最高。建議先玩過「字色不合」再玩。', like:'忘記換規則', src:'延伸玩法',
+  switch:{ steps:['看有沒有框', '別忘了換規則', '有框唸字，沒框說顏色'], name:'看框換規則', cue:'沒有框：說顏色　有框：唸字', rule:'沒有框說顏色，有框就改成唸字', tip:'兩個規則一直換，難度最高。建議先玩過「字色不合」再玩。', like:'忘記換規則', src:'延伸玩法',
     make(r, b, c, same){ const w = pick(r, c.colors), k = same ? w : other(r, c.colors, w), f = r() < .5, s = Math.min(b.h * .8, b.w * .7);
       const els = [T('字', w, 0, 0, b.w, b.h, s, { color:COLORS[k], anim:'pop' })];
       if (f) els.unshift({ id:'框', type:'rect', x:b.w / 2 - s * .66, y:b.h / 2 - s * .6, w:s * 1.32, h:s * 1.2, r:s * .1, stroke:'@ink', sw:Math.max(8, s * .035), anim:'pop' });
       return { els, answer:f ? w : k + '色', wrong:f ? k + '色' : w, sig:w + k + f }; } },
-  count:{ name:'數一數有幾個', cue:'說出「有幾個」', rule:'不要唸數字，數一數總共有幾個', tip:'可以改成拍手：有幾個就拍幾下，動腦又動手。', like:'唸數字', src:'數數 Stroop',
+  count:{ steps:['看有幾個數字', '別唸出數字', '說出有幾個'], name:'數一數有幾個', cue:'說出「有幾個」', rule:'不要唸數字，數一數總共有幾個', tip:'可以改成拍手：有幾個就拍幾下，動腦又動手。', like:'唸數字', src:'數數 Stroop',
     make(r, b, c, same){ const n = 1 + Math.floor(r() * 6), d = same ? n : other(r, [1, 2, 3, 4, 5, 6], n);
       const cols = n <= 3 ? n : Math.ceil(n / 2), rows = n <= 3 ? 1 : 2, s = Math.min(b.h / rows * .95, b.w / cols * .9), cw = Math.min(b.w / cols, s * 1.05), els = [];
       for (let i = 0; i < n; i++) { const ro = Math.floor(i / cols), inRow = ro === rows - 1 ? n - ro * cols : cols;
         els.push(T('數字' + (i + 1), String(d), b.w / 2 + (i % cols - inRow / 2) * cw, b.h / 2 + (ro - rows / 2) * (b.h / rows), cw, b.h / rows, s, { color:'@accent', anim:'down', from:i * .07 })); }
       return { els, answer:n + ' 個', wrong:String(d), sig:'' + n + d }; } },
-  numsize:{ name:'哪個數字大', cue:'說出「數值」比較大的', rule:'不要看字的大小，比數值', tip:'兩隊各站一邊，用手指出答案的方向。', like:'選字比較大的', src:'Henik 1982',
+  numsize:{ steps:['看兩個數字', '別選字比較大的', '說出數值大的'], name:'哪個數字大', cue:'說出「數值」比較大的', rule:'不要看字的大小，比數值', tip:'兩隊各站一邊，用手指出答案的方向。', like:'選字比較大的', src:'Henik 1982',
     make(r, b, c, same){ const a = 1 + Math.floor(r() * 9), z = other(r, [1, 2, 3, 4, 5, 6, 7, 8, 9], a), hi = Math.max(a, z), lo = Math.min(a, z);
       const L = r() < .5 ? hi : lo, R = L === hi ? lo : hi, big = same ? hi : lo, S = Math.min(b.h * 1.05, b.w * .5), s = S * .44, hw = b.w / 2;
       const m = (v, x, id) => T(id, String(v), x, 0, hw, b.h, v === big ? S : s, { color:'@ink', anim:x ? 'right' : 'left' });
       const z2 = hi === big ? S : s, rx = (L === hi ? 0 : hw) + hw / 2;
       return { els:[m(L, 0, '左邊數字'), m(R, hw, '右邊數字'), ring(rx - z2 * .46, b.h / 2 - Math.min(b.h, z2 * 1.05) / 2, z2 * .92, Math.min(b.h, z2 * 1.05))], answer:String(hi), wrong:String(big), sig:'' + L + R + big }; } },
-  arrow:{ name:'箭頭指哪邊', cue:'說出箭頭「指的方向」', rule:'不管箭頭在哪裡，說它指的方向', tip:'改成用手指方向，或轉頭看那個方向。', like:'說它的位置', src:'空間 Stroop',
+  arrow:{ steps:['看箭頭在哪裡', '別說它指的方向', '說出上、下、左、右'], name:'箭頭在哪邊', cue:'說出箭頭在方框的「哪一邊」', rule:'不管箭頭指哪裡，說它在方框的哪一邊', tip:'也可以用手指出箭頭的位置。熟練後可以反過來，改說箭頭指的方向。', like:'說它指的方向', src:'空間 Stroop',
     make(r, b, c, same){ const D = ['左', '右', '上', '下'], d = pick(r, D), opp = { 左:'右', 右:'左', 上:'下', 下:'上' }[d], at = same ? d : r() < .7 ? opp : other(r, D, d);
       const s = Math.min(b.h * .46, b.w * .3), px = { 左:.03, 右:.97, 上:.5, 下:.5 }[at], py = { 左:.5, 右:.5, 上:.04, 下:.96 }[at], fw = Math.min(b.w, b.h * 2.1), fx = (b.w - fw) / 2;
       return { els:[{ id:'場地', type:'rect', x:fx, y:0, w:fw, h:b.h, r:36, fill:'@soft', stroke:'@line', sw:4, anim:'none' }, P('箭頭', '箭頭' + d, fx + (fw - s) * px, (b.h - s) * py, s, s, { anim:'pop' })],
-        answer:d, wrong:at, sig:d + at }; } },
-  daynight:{ name:'日夜顛倒', cue:'太陽說「晚上」　月亮說「白天」', rule:'看到太陽說晚上，看到月亮說白天', tip:'規則簡單、不必識字，幼兒園到長者都能玩。', like:'照圖說', src:'Gerstadt 1994',
+        answer:at, wrong:d, sig:d + at }; } },
+  daynight:{ steps:['看太陽或月亮', '別照著圖說', '太陽說晚上，月亮說白天'], name:'日夜顛倒', cue:'太陽說「晚上」　月亮說「白天」', rule:'看到太陽說晚上，看到月亮說白天', tip:'規則簡單、不必識字，幼兒園到長者都能玩。', like:'照圖說', src:'Gerstadt 1994',
     make(r, b){ const s = r() < .5, z = Math.min(b.h, b.w); return { els:[P(s ? '太陽' : '月亮', s ? '太陽' : '月亮', (b.w - z) / 2, (b.h - z) / 2, z, z, { anim:'up' })], answer:s ? '晚上' : '白天', wrong:s ? '白天' : '晚上', sig:'' + s + r().toFixed(1) }; } },
-  animal:{ name:'誰才是大個子', cue:'說出「真實世界」比較大的', rule:'不要看圖的大小，想真的動物誰比較大', tip:'答完可以追問：這種動物在哪裡看過？順便聊天。', like:'選圖比較大的', src:'Szűcs 2009',
+  animal:{ steps:['看兩隻動物', '別選圖比較大的', '說出真的比較大的'], name:'誰才是大個子', cue:'說出「真實世界」比較大的', rule:'不要看圖的大小，想真的動物誰比較大', tip:'答完可以追問：這種動物在哪裡看過？順便聊天。', like:'選圖比較大的', src:'Szűcs 2009',
     make(r, b, c, same){ const N = window.ANIMALS, K = Object.keys(N), x = pick(r, K), y = pick(r, K.filter(k => Math.abs(N[k] - N[x]) >= 3)), hi = N[x] > N[y] ? x : y, lo = hi === x ? y : x;
       const L = r() < .5 ? hi : lo, R = L === hi ? lo : hi, big = same ? hi : lo, hw = b.w / 2, S = Math.min(b.h, hw * .94), s = S * .44;
       const m = (k, x0) => { const z = k === big ? S : s; return P(k, k, x0 + (hw - z) / 2, (b.h - z) / 2, z, z, { anim:x0 ? 'right' : 'left' }); };
       const z = (hi === big ? S : s) + 34, rx = (L === hi ? 0 : hw) + hw / 2;
       return { els:[m(L, 0), m(R, hw), ring(rx - z / 2, b.h / 2 - Math.min(b.h, z) / 2, z, Math.min(b.h, z))], answer:hi, wrong:big, sig:L + R }; } },
-  face:{ name:'表情和字打架', cue:'說出「臉上的表情」', rule:'不要唸字，說出那張臉的表情', tip:'答對後大家一起做那個表情。', like:'唸字', src:'情緒衝突',
+  face:{ steps:['看臉上的表情', '別唸出字', '說出表情'], name:'表情和字打架', cue:'說出「臉上的表情」', rule:'不要唸字，說出那張臉的表情', tip:'答對後大家一起做那個表情。', like:'唸字', src:'情緒衝突',
     make(r, b, c, same){ const K = ['開心', '難過', '生氣', '驚訝'], f = pick(r, K), w = same ? f : other(r, K, f), z = Math.min(b.h * .78, b.w * .8), lh = b.h * .24, lw = Math.min(b.w, lh * 2.8);
       return { els:[P('表情', f, (b.w - z) / 2, 0, z, z, { anim:'pop' }), label('字', w, (b.w - lw) / 2, b.h - lh, lw, lh, { anim:'up', from:.15 })], answer:f, wrong:w, sig:f + w }; } },
-  fruit:{ name:'水果變色了', cue:'說出它「原來的顏色」', rule:'水果被換了顏色，說出它原本的顏色', tip:'先問「這是什麼水果」，再問原本的顏色，可以降低難度。', like:'說現在的顏色', src:'延伸玩法',
+  fruit:{ steps:['看是什麼水果', '別說現在的顏色', '說出原來的顏色'], name:'水果變色了', cue:'說出它「原來的顏色」', rule:'水果被換了顏色，說出它原本的顏色', tip:'先問「這是什麼水果」，再問原本的顏色，可以降低難度。', like:'說現在的顏色', src:'延伸玩法',
     make(r, b, c, same){ const F = window.FRUITS, f = pick(r, Object.keys(F)), t = F[f], k = same ? t : other(r, ['紅', '黃', '藍', '綠', '紫', '橘'].filter(v => !REAL[f].includes(v)), t), z = Math.min(b.h, b.w);
       return { els:[P(f, same ? f : tinted(f, k), (b.w - z) / 2, (b.h - z) / 2, z, z, { anim:'down' })], answer:t + '色', wrong:k + '色', sig:f + k }; } },
-  picword:{ name:'圖和字不一樣', cue:'說出「圖片」是什麼', rule:'不要唸字，說出圖片是什麼', tip:'可以上傳在地景點、家鄉菜或學員熟悉的物品照片。', like:'唸字', src:'圖字干擾',
+  picword:{ steps:['看圖片是什麼', '別唸出字', '說出圖片的名稱'], name:'圖和字不一樣', cue:'說出「圖片」是什麼', rule:'不要唸字，說出圖片是什麼', tip:'可以上傳在地景點、家鄉菜或學員熟悉的物品照片。', like:'唸字', src:'圖字干擾',
     make(r, b, c, same){ const own = c.pics || [], base = ['大象', '馬', '貓', '狗', '兔子', '公雞', '青蛙', '香蕉', '蘋果', '葡萄', '草莓', '蝴蝶'];
       const pool = own.length >= 3 ? own.map(p => p.name) : [...own.map(p => p.name), ...base], n = own.length && r() < .6 ? pick(r, own).name : pick(r, pool), w = same ? n : other(r, pool, n) || n, o = own.find(p => p.name === n);
       const z = Math.min(b.h * .76, b.w * .9), lh = b.h * .22, lw = Math.min(b.w, Math.max(lh * 3, lh * .8 * (w.length + 1)));
       return { els:[P('圖片', o ? o.key : n, (b.w - Math.min(b.w, z * 1.6)) / 2, 0, Math.min(b.w, z * 1.6), z, { anim:'pop' }), label('字', w, (b.w - lw) / 2, b.h - lh, lw, lh, { anim:'up', from:.15 })], answer:n, wrong:w, sig:n + w }; } },
-  navon:{ name:'大字藏小字', cue:'說出「大的」數字', rule:'小數字排成大數字，說出大的那個', tip:'也可以反過來玩：只說小的數字。', like:'說小的數字', src:'整體與局部',
+  navon:{ steps:['看排成的大數字', '別說小的數字', '說出大的數字'], name:'大字藏小字', cue:'說出「大的」數字', rule:'小數字排成大數字，說出大的那個', tip:'也可以反過來玩：只說小的數字。', like:'說小的數字', src:'整體與局部',
     make(r, b, c, same){ const K = Object.keys(BITS), g = pick(r, K), s = same ? g : other(r, K, g), u = Math.min(b.h / 5, b.w / 4), els = [];
       [...BITS[g]].forEach((v, i) => { if (v === '1') els.push(T('小數字' + (i + 1), s, b.w / 2 + (i % 3 - 1.5) * u * 1.12, b.h / 2 + (Math.floor(i / 3) - 2.5) * u, u * 1.12, u, u * .98, { color:'@accent', anim:'pop', from:i * .025 })); });
       return { els, answer:g, wrong:s, sig:g + s }; } },
-  rps:{ name:'猜拳故意輸', cue:'出一個會「輸」的拳', rule:'看到對方出什麼，你要出會輸的', tip:'全班一起出拳最熱鬧。熟練後改成「故意贏」「出一樣的」。', like:'不小心贏了', src:'延伸玩法',
+  rps:{ steps:['看對方出什麼拳', '別急著贏', '出一個會輸的拳'], name:'猜拳故意輸', cue:'出一個會「輸」的拳', rule:'看到對方出什麼，你要出會輸的', tip:'全班一起出拳最熱鬧。熟練後改成「故意贏」「出一樣的」。', like:'不小心贏了', src:'延伸玩法',
     make(r, b){ const L = { 石頭:'剪刀', 剪刀:'布', 布:'石頭' }, W = { 石頭:'布', 剪刀:'石頭', 布:'剪刀' }, k = pick(r, Object.keys(L)), z = Math.min(b.h, b.w); return { els:[P(k, k, (b.w - z) / 2, (b.h - z) / 2, z, z, { anim:'up' })], answer:'出' + L[k], wrong:'出' + W[k], sig:k }; } }
 };
 
@@ -111,8 +111,8 @@ function whoAt(cfg, i){ if (cfg.who === 'teams') return cfg.teams[i % cfg.teams.
 
 function buildDeck(cfg){
   const pages = [], W = VW, add = p => (pages.push(p), p);
-  if (cfg.cover) add({ key:'cover', kind:'cover', name:'封面', dur:5, els:coverEls(cfg) });
-  if (cfg.info) infoPages().forEach(p => add(p));
+  if (cfg.cover) add({ key:'cover/' + cfg.types[0], kind:'cover', name:'封面', dur:5, els:coverEls(cfg) });
+  if (cfg.info) infoPages(cfg.types[0]).forEach(p => add(p));
   let turn = 0;
   for (const ty of cfg.types) {
     const D = TYPES[ty], used = [];
@@ -152,16 +152,21 @@ function buildDeck(cfg){
 }
 function applyEdits(p, edits){ const E = edits && edits[p.key]; if (!E) return; p.els = p.els.filter(e => !(E.del || []).includes(e.id)).map(e => E.set && E.set[e.id] ? { ...e, ...E.set[e.id] } : e).concat((E.add || []).map(e => ({ ...e }))); }
 
+/* 封面：直接放這個玩法的三個題目 */
 function coverEls(cfg){
-  const d = cfg.org ? 0 : 55, W4 = [['紅', '藍'], ['黃', '紅'], ['藍', '綠'], ['綠', '紫']];
-  return [...W4.map(([w, k], i) => T('大字' + (i + 1), w, 130 + i * 425, 90 + d, 385, 400, 380, { color:COLORS[k], anim:'down', from:i * .16 })),
-    T('標題', cfg.title, 130, 540 + d, 1660, 200, 136, { color:'@ink', anim:'up', from:.8 }),
-    T('副標題', cfg.sub, 130, 750 + d, 1660, 90, 54, { color:'@sub', bold:false, anim:'fade', from:1.1 }),
-    T('單位', cfg.org, 130, 900, 1660, 80, 42, { color:'@sub', bold:false, anim:'fade', from:1.3 })];
+  const ty = cfg.types[0], D = TYPES[ty], d = cfg.org ? 0 : 45, art = [], used = [];
+  if (ty === 'color') [['紅', '藍'], ['黃', '紅'], ['藍', '綠'], ['綠', '紫']].forEach(([w, k], i) => art.push(T('大字' + (i + 1), w, 130 + i * 425, 80 + d, 385, 400, 380, { color:COLORS[k], anim:'down', from:i * .16 })));
+  else for (let i = 0; i < 3; i++) { let q; for (let k = 0; k < 20; k++) { q = D.make(rng(`${cfg.seed}/${ty}/cover${i}/${k}`), { w:510, h:380 }, cfg, false); if (!used.includes(q.answer)) break; } used.push(q.answer);
+    for (const e of q.els) if (!e.ans) art.push({ ...e, id:`封面${i + 1}${e.id}`, x:e.x + 130 + i * 575, y:e.y + 90 + d, from:(e.from || 0) + i * .2 }); }
+  return [...art,
+    T('標題', cfg.title, 130, 520 + d, 1660, 190, 132, { color:'@ink', anim:'up', from:.8 }),
+    T('玩法名稱', D.name, 130, 715 + d, 1660, 105, 74, { color:'@accent', anim:'up', from:1 }),
+    T('副標題', cfg.sub, 130, 830 + d, 1660, 75, 46, { color:'@sub', bold:false, anim:'fade', from:1.2 }),
+    T('單位', cfg.org, 130, 935, 1660, 75, 42, { color:'@sub', bold:false, anim:'fade', from:1.4 })];
 }
 function endEls(cfg){
   return [T('結尾標題', '今天辛苦了', 130, 210, 1660, 220, 160, { color:'@ink', anim:'pop' }),
-    T('結尾提問', '哪一種最容易說錯？\n生活中有沒有「想停卻停不下來」的時候？', 160, 480, 1600, 260, 68, { color:'@accent', anim:'up', from:.5 }),
+    T('結尾提問', '哪一題最容易答錯？\n生活中有沒有「想停卻停不下來」的時候？', 160, 480, 1600, 260, 68, { color:'@accent', anim:'up', from:.5 }),
     T('結尾單位', cfg.org, 130, 860, 1660, 80, 42, { color:'@sub', bold:false, anim:'fade', from:.9 })];
 }
 function rulePage(ty, D, gen){
@@ -172,11 +177,11 @@ function rulePage(ty, D, gen){
   els.push(T('規則', D.rule.replace('，', '，\n'), 1040, 270, 770, 270, 72, { align:'left', color:'@ink', anim:'up', from:.9 }),
     T('錯誤示範', `✕　${q.wrong}`, 1040, 580, 770, 145, 82, { align:'left', pad:44, color:'#c21f26', fill:'@soft', stroke:'#e0262d', sw:5, r:26, anim:'right', from:2.4 }),
     T('正確示範', `○　${q.answer}`, 1040, 765, 770, 145, 82, { align:'left', pad:44, color:'#ffffff', fill:'@accent', r:26, anim:'right', from:3.8 }),
-    T('提醒', '一起大聲說出來，說錯沒關係，慢慢來', 110, 950, 1700, 80, 44, { align:'left', color:'@sub', bold:false, anim:'fade', from:4.6 }));
+    T('提醒', '先一起試一題，慢慢來，答對比答快重要', 110, 950, 1700, 80, 44, { align:'left', color:'@sub', bold:false, anim:'fade', from:4.6 }));
   return { key:'rule/' + ty, kind:'rule', ty, name:D.name + '　規則', dur:8.5, els, note:`規則：${D.rule}\n常見的錯：${D.like}\n帶領提示：${D.tip}` };
 }
-/* 開場說明：三頁圖文，字少、圖大 */
-function infoPages(){
+/* 開場說明：兩頁圖文，步驟文字跟著玩法變 */
+function infoPages(ty){
   const H = t => T('標題', t, 110, 50, 1700, 150, 108, { align:'left', color:'@ink', anim:'left' });
   const trio = (list, foot) => [...list.flatMap(([key, big, small], i) => { const x = 110 + i * 580, d = .4 + i * 1.3; return [
     P('插圖' + (i + 1), key, x, 230, 540, 440, { anim:'pop', from:d }),
@@ -184,17 +189,10 @@ function infoPages(){
     T('說明' + (i + 1), small, x, 800, 540, 80, 46, { color:'@ink', bold:false, anim:'up', from:d + .3 })]; }),
     T('小提醒', foot, 110, 930, 1700, 90, 50, { fill:'@soft', color:'@ink', r:24, anim:'fade', from:4.4 })];
   return [
-    { key:'intro/1', kind:'info', name:'先試試看', dur:9, note:'請大家先唸出這個字，再說出它的顏色。多數人第二次會慢下來，那一下就是在忍住。', els:[
-      H('先試試看：這是什麼顏色？'),
-      { id:'示範底', type:'rect', x:110, y:240, w:760, h:740, r:40, fill:'@soft', stroke:'@line', sw:4, anim:'fade' },
-      T('示範字', '紅', 110, 240, 760, 740, 600, { color:COLORS.藍, anim:'pop', from:.4 }),
-      P('插圖', '步驟忍', 1080, 230, 560, 470, { anim:'up', from:2.4 }),
-      T('說明一', '差點說成「紅」？', 910, 715, 900, 120, 92, { color:'#e0262d', anim:'up', from:2.8 }),
-      T('說明二', '忍住那一下，就是在練「抑制功能」', 910, 850, 900, 110, 54, { color:'@ink', anim:'up', from:4 })] },
     { key:'intro/2', kind:'info', name:'有什麼好處', dur:8, note:'這是動腦活動，不是診斷或治療。練習的進步主要出現在練習過的玩法，不要承諾可以預防失智。', els:[
       H('玩這個，練什麼？'), ...trio([['好處停', '停一下', '先想，再行動'], ['好處聽', '更專心', '聽清楚、看清楚規則'], ['好處笑', '一起笑', '動腦也動嘴巴']], '研究發現：同一種玩法多練幾次，會愈來愈順')] },
-    { key:'intro/3', kind:'info', name:'遊戲怎麼玩', dur:8, note:'帶大家一起做一次動作：看、忍住、說出來。', els:[
-      H('怎麼玩？三個步驟'), ...trio([['步驟看', '1 看', '先看清楚題目'], ['步驟忍', '2 忍住', '別急著說第一個答案'], ['步驟說', '3 說出來', '照規則大聲回答']], '說錯沒關係，慢慢來，大家一起玩')] }];
+    { key:'intro/3/' + ty, kind:'info', name:'遊戲怎麼玩', dur:8, note:`帶大家一起做一次：${TYPES[ty].steps.join('、')}。`, els:[
+      H('怎麼玩？三個步驟'), ...trio([['步驟看', '1 看', TYPES[ty].steps[0]], ['步驟忍', '2 忍住', TYPES[ty].steps[1]], ['步驟說', ty === 'rps' ? '3 出拳' : '3 說出來', TYPES[ty].steps[2]]], '答錯沒關係，慢慢來，大家一起玩')] }];
 }
 
 /* ---------- 繪圖 ---------- */

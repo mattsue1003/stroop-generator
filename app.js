@@ -31,15 +31,16 @@ $('facts').append(...FACTS.map(([h, t, d, s, doi]) => mk('div', {}, mk('h3', { t
 $('refs').append(...REFS.map(([t, d]) => mk('li', {}, t + ' ', mk('a', { href:DOI(d), target:'_blank', rel:'noopener', textContent:d }))));
 
 /* ---------- 狀態 ---------- */
-const DEF = { types:['color', 'count', 'animal', 'rps'], sec:5, ans:3, count:5, grid:1, same:.2, who:'all', teams:['A 隊', 'B 隊'], names:[], title:'忍住！別說錯', sub:'Stroop 抑制功能動腦遊戲', org:'', theme:'white', colors:['紅', '黃', '藍', '綠'], cover:true, info:true, rules:true, end:true, sound:true, pptAuto:true, vh:1080, manual:false, pics:[], imgs:{}, edits:{}, seed:'s1' };
+const DEF = { types:['color'], sec:5, ans:3, count:10, grid:1, same:.2, who:'all', teams:['A 隊', 'B 隊'], names:[], title:'忍住！別說錯', sub:'Stroop 抑制功能動腦遊戲', org:'', theme:'white', colors:['紅', '黃', '藍', '綠'], cover:true, info:true, rules:true, end:true, sound:true, pptAuto:true, vh:1080, manual:false, pics:[], imgs:{}, edits:{}, seed:'s1' };
 const PRE = {
-  '失智友善・幼兒':{ types:['daynight', 'arrow', 'rps', 'face'], sec:8, ans:4, grid:1, same:.5, count:5 },
-  '樂齡團體':{ types:['color', 'count', 'animal', 'rps'], sec:5, ans:3, grid:1, same:.2, count:5 },
-  '節拍接龍':{ types:['color', 'count', 'fruit'], sec:1.5, ans:3, grid:8, same:.2, count:4 },
-  '高手挑戰':{ types:['switch', 'navon', 'numsize', 'color'], sec:2.5, ans:2, grid:1, same:0, count:8 } };
+  '失智友善・幼兒':{ sec:8, ans:4, grid:1, same:.5, count:10 },
+  '樂齡團體':{ sec:5, ans:3, grid:1, same:.2, count:10 },
+  '節拍接龍':{ sec:1.5, ans:3, grid:8, same:.2, count:10 },
+  '高手挑戰':{ sec:2.5, ans:2, grid:1, same:0, count:10 } };
 const KEY = 'stroop-lesson-v1';
 let C = structuredClone(DEF); try { Object.assign(C, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
 C.types = C.types.filter(t => TYPES[t]); if (!C.types.length) C.types = [...DEF.types];
+if (C.types.length > 1) { C.types = [C.types[0]]; C.count = Math.max(C.count, 10); }   // 舊版可以複選，現在一次一種
 let saveT, warned = false; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (_) { if (!warned) { warned = true; toast('圖片太多，重新整理後可能不會保留，請先下載'); } } }, 300); };
 const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4200); };
 const mmss = s => { s = Math.round(s); return `${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, '0')} 秒`; };
@@ -64,7 +65,7 @@ function syncUI(){
   for (const b of $('theme').children) b.setAttribute('aria-pressed', String(b.dataset.v === C.theme));
   for (const b of $('colors').children) b.setAttribute('aria-pressed', String(C.colors.includes(b.dataset.v)));
   for (const b of $('types').children) b.setAttribute('aria-pressed', String(C.types.includes(b.dataset.v)));
-  $('tyCount').textContent = `已選 ${C.types.length} 種`; score(); pics();
+  $('tyCount').textContent = `一次玩一種，現在選的是「${TYPES[C.types[0]].name}」`; $('colorSet').hidden = !['color', 'switch'].includes(C.types[0]); score(); pics();
 }
 const set = (o, keep = true) => { Object.assign(C, o); syncUI(); rebuild(keep); };
 for (const k of ['sec', 'ans', 'count']) $(k).oninput = e => set({ [k]:+e.target.value });
@@ -80,7 +81,7 @@ $('presets').append(...Object.entries(PRE).map(([n, o]) => mk('button', { type:'
 $('shuffle').onclick = () => { stop(); C.seed = 's' + Date.now().toString(36); set({}, false); toast('題目換好了'); };
 
 /* 玩法卡：每張都是真的小動畫 */
-const tiles = Object.entries(TYPES).map(([k, D]) => { const c = mk('canvas', { width:480, height:330 }), b = mk('button', { type:'button', onclick:() => { const on = C.types.includes(k); if (on && C.types.length === 1) return toast('至少要選 1 種玩法'); set({ types:Object.keys(TYPES).filter(x => x === k ? !on : C.types.includes(x)) }); } }, c, mk('div', {}, mk('b', { textContent:D.name }), mk('small', { textContent:D.cue }))); b.dataset.v = k; $('types').append(b); return { k, c, n:0, at:-1, vis:true }; });
+const tiles = Object.entries(TYPES).map(([k, D]) => { const c = mk('canvas', { width:480, height:330 }), b = mk('button', { type:'button', onclick:() => { if (C.types[0] === k) return; stop(); set({ types:[k] }, false); } }, c, mk('div', {}, mk('b', { textContent:D.name }), mk('small', { textContent:D.cue }))); b.dataset.v = k; $('types').append(b); return { k, c, n:0, at:-1, vis:true }; });
 const tileIO = new IntersectionObserver(es => es.forEach(e => { tiles.find(x => x.c === e.target).vis = e.isIntersecting; })); tiles.forEach(x => tileIO.observe(x.c));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tileDraw(o, now, i){
@@ -167,7 +168,7 @@ function panel(){
 }
 /* 自己的圖片 */
 function pics(){ if ($('pics').contains(document.activeElement)) return; $('pics').replaceChildren(...C.pics.map((p, i) => { const n = mk('input', { value:p.name, ariaLabel:'圖片名稱', autocomplete:'off', oninput:() => { C.pics[i].name = n.value.trim() || '圖片' + (i + 1); rebuild(); }, onchange:fonts }); return mk('div', {}, mk('img', { src:C.imgs[p.key], alt:p.name }), n, mk('button', { type:'button', textContent:'移除', onclick:() => { C.pics.splice(i, 1); set({}); } })); })); }
-$('picF').onchange = async e => { for (const f of [...e.target.files].slice(0, 30)) try { C.pics.push({ key:await addImg(f), name:f.name.replace(/\.[^.]+$/, '').slice(0, 8) }); } catch (_) { toast(`「${f.name}」讀不到，請改用 JPG 或 PNG`); } e.target.value = ''; if (C.pics.length && !C.types.includes('picword')) C.types = Object.keys(TYPES).filter(x => x === 'picword' || C.types.includes(x)); set({}); fonts(); };
+$('picF').onchange = async e => { for (const f of [...e.target.files].slice(0, 30)) try { C.pics.push({ key:await addImg(f), name:f.name.replace(/\.[^.]+$/, '').slice(0, 8) }); } catch (_) { toast(`「${f.name}」讀不到，請改用 JPG 或 PNG`); } e.target.value = ''; if (C.pics.length && C.types[0] !== 'picword') { C.types = ['picword']; toast('已切換到「圖和字不一樣」，會用您的圖出題'); } set({}); fonts(); };
 
 /* ---------- 下載 ---------- */
 async function saveFile(blob, name){
@@ -179,7 +180,7 @@ let ctl = null; const prog = (v, m) => { $('prog').querySelector('i').style.widt
 async function run(kind){
   if (busy) return; stop(); busy = true; ctl = { cancel:false }; $('dlP').disabled = $('dlV').disabled = true; $('prog').hidden = false; $('cancel').hidden = kind === 'ppt'; prog(0, '準備中');
   try { await fonts(); const cfg = structuredClone(C), d = buildDeck(cfg), blob = kind === 'ppt' ? await makePPTX(d, cfg, prog) : await makeMP4(d, cfg, prog, ctl);
-    prog(1, '完成，正在存檔'); const nm = (C.title.replace(/[\\/:*?"<>|\n]/g, '') || 'Stroop') + '_Stroop教案'; if (await saveFile(blob, nm + (kind === 'ppt' ? '.pptx' : '.mp4'))) toast(`${kind === 'ppt' ? 'PPT' : 'MP4'} 做好了，${(blob.size / 1048576).toFixed(1)} MB${blob.noAudio ? '。這個瀏覽器不能加入音效，影片沒有聲音' : ''}`); return blob; }
+    prog(1, '完成，正在存檔'); const nm = (C.title.replace(/[\\/:*?"<>|\n]/g, '') || 'Stroop') + '_' + TYPES[C.types[0]].name; if (await saveFile(blob, nm + (kind === 'ppt' ? '.pptx' : '.mp4'))) toast(`${kind === 'ppt' ? 'PPT' : 'MP4'} 做好了，${(blob.size / 1048576).toFixed(1)} MB${blob.noAudio ? '。這個瀏覽器不能加入音效，影片沒有聲音' : ''}`); return blob; }
   catch (e) { console.error(e); toast(e.message === 'cancel' ? '已取消製作' : '沒有做成：' + e.message); }
   finally { busy = false; $('dlP').disabled = $('dlV').disabled = false; $('prog').hidden = true; }
 }
