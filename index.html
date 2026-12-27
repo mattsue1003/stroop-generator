@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Stroop 動畫教案</title>
+<meta name="claude:search" content="Stroop 抑制功能遊戲的動畫教案生成器。選擇字色、數數、箭頭、日夜、動物大小、表情、水果、猜拳等 12 種玩法，現場全螢幕帶團體，也能改字換圖，下載可編輯的 PPT 與 MP4 影片。白底、大字、水彩插圖。又稱史楚普測驗、反應抑制遊戲、執行功能訓練。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2326337a'/%3E%3Cpath d='M8 9h16M16 9v14M7 23h18' stroke='%23ffd34f' stroke-width='4'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="ink" aria-label="用錯誤顏色印刷的紅、藍、黃、綠四個字"><b style="--c:#1f5fd0">紅</b><b style="--c:#e0262d">藍</b><b style="--c:#1c9a4b">黃</b><b style="--c:#8439b5">綠</b></div>
+  <div class="intro">
+    <h1>Stroop 動畫教案生成器</h1>
+    <p>先唸出這四個字，再說出它們的顏色。第二次是不是卡住了？那一下「忍住」，就是抑制功能。</p>
+    <p class="go"><a class="btn main" href="#make">開始做教案</a><a class="btn" href="#study">先看研究怎麼說</a></p>
+  </div>
+</header>
+
+<section class="study" id="study">
+  <div class="in">
+    <h2>Stroop 研究告訴我們什麼</h2>
+    <p class="lead">唸字太熟練，會自動跑出來。要說出顏色，得先壓住唸字的衝動。這個現象由 J. R. Stroop 在 1935 年發表，之後發展出數字、圖片、方向等許多版本。</p>
+    <div class="facts" id="facts"></div>
+    <p class="warn"><b>請留意：</b>這個工具是團體活動教材，不是標準化測驗，不能用來篩檢或診斷，也不要承諾可以預防失智。</p>
+  </div>
+</section>
+
+<main id="make">
+  <div class="head"><h2>做一份教案</h2><div class="presets" id="presets"><span>快速套用</span></div></div>
+
+  <h3>選玩法 <small id="tyCount"></small></h3>
+  <div class="types" id="types"></div>
+
+  <div class="work">
+    <form class="set" id="set" onsubmit="return false">
+      <fieldset><legend>節奏與題數</legend>
+        <label class="rng">每題思考時間 <output id="secO"></output><input type="range" id="sec" min="1" max="15" step="0.5"></label>
+        <label class="rng">答案停留 <output id="ansO"></output><input type="range" id="ans" min="1" max="8" step="0.5"></label>
+        <label class="rng">每種玩法的頁數 <output id="countO"></output><input type="range" id="count" min="2" max="20"></label>
+        <div class="row"><span>每頁幾題</span><div class="seg" id="grid" role="group" aria-label="每頁幾題"><button data-v="1">1 題</button><button data-v="4">4 題接龍</button><button data-v="8">8 題接龍</button></div></div>
+        <div class="row"><span>難度</span><div class="seg" id="same" role="group" aria-label="難度"><button data-v="0.5">暖身</button><button data-v="0.2">標準</button><button data-v="0">挑戰</button></div></div>
+        <p class="hint" id="sameHint"></p>
+      </fieldset>
+      <fieldset><legend>誰來回答</legend>
+        <div class="seg" id="who" role="group" aria-label="誰來回答"><button data-v="all">全體一起</button><button data-v="teams">分隊輪流</button><button data-v="names">點名輪流</button></div>
+        <label id="teamsL">隊名（用頓號分開）<input id="teams" autocomplete="off"></label>
+        <label id="namesL">學員稱呼（用頓號或換行分開）<textarea id="names" rows="3" placeholder="阿好姨、春生伯、美玉"></textarea></label>
+      </fieldset>
+      <fieldset><legend>封面文字</legend>
+        <label>標題<input id="title" autocomplete="off"></label>
+        <label>副標題<input id="sub" autocomplete="off"></label>
+        <label>單位或帶領者<input id="org" autocomplete="off" placeholder="例如：幸福社區據點"></label>
+      </fieldset>
+      <fieldset><legend>畫面</legend>
+        <div class="sw" id="theme" role="group" aria-label="底色"></div>
+        <div class="chips" id="colors" role="group" aria-label="字色玩法使用的顏色"></div>
+        <p class="hint">字色玩法用到的顏色，至少留 3 種。學員分不清某個顏色時，可以關掉它。</p>
+        <div class="checks"><label><input type="checkbox" id="cover">封面</label><label><input type="checkbox" id="info">研究說明 3 頁</label><label><input type="checkbox" id="rules">規則示範頁</label><label><input type="checkbox" id="end">結尾</label><label><input type="checkbox" id="sound">音效</label></div>
+      </fieldset>
+    </form>
+
+    <div class="stagewrap">
+      <div class="player" id="player">
+        <div class="stage" id="stage"><canvas id="cv" width="1920" height="1080" aria-label="教案畫面"></canvas><div id="sel" hidden><i></i></div></div>
+        <div class="hud">
+          <button id="prev" aria-label="上一頁">上一頁</button><button id="play" class="main">播放</button><button id="next" aria-label="下一頁">下一頁</button>
+          <span id="pos"></span>
+          <div class="score" id="score"></div>
+          <label class="tog"><input type="checkbox" id="manual">我按才揭曉</label>
+          <button id="full">全螢幕</button>
+        </div>
+      </div>
+      <p class="keys">空白鍵播放或揭曉，左右鍵換頁，Esc 離開全螢幕。</p>
+      <div class="bar"><button id="edit" class="btn">編輯這一頁</button><button id="shuffle" class="btn">重新出題</button><button id="undo" class="btn">復原編輯</button><span id="total"></span></div>
+      <div class="editor" id="editor" hidden></div>
+      <div class="film" id="film"></div>
+
+      <div class="out">
+        <div><h3>可編輯的 PPT</h3><p>文字、色塊、圖片都是獨立物件，可以直接改字、換圖。內建進場動畫與倒數條。</p>
+          <label class="tog"><input type="checkbox" id="pptAuto">時間到自動換頁</label>
+          <button class="btn main" id="dlP">下載 PPT</button></div>
+        <div><h3>MP4 影片</h3><p>有動畫、倒數和提示音，可以直接上傳 YouTube。製作時請讓這個分頁保持開啟。</p>
+          <div class="seg" id="vh" role="group" aria-label="影片畫質"><button data-v="1080">1080p 清晰</button><button data-v="720">720p 較快</button></div>
+          <button class="btn main" id="dlV">製作 MP4</button></div>
+        <div class="prog" id="prog" hidden role="status"><div><i></i></div><span></span><button class="btn" id="cancel">取消</button></div>
+      </div>
+      <fieldset class="mine"><legend>自己的圖片</legend>
+        <p class="hint">會出現在「圖和字不一樣」。選圖後替它取名字，放 3 張以上就只用您的圖。</p>
+        <label class="btn file">加入圖片<input type="file" id="picF" accept="image/*" multiple></label>
+        <div class="pics" id="pics"></div>
+      </fieldset>
+
+    </div>
+  </div>
+</main>
+
+<section class="lead2"><div class="in">
+  <h2>帶團體的方法</h2>
+  <div class="how">
+    <div><h3>先示範，再加速</h3><p>規則頁先一起做一次。第一輪每題給 6 到 8 秒，多數人答得出來，再縮短時間。</p></div>
+    <div><h3>接龍讓每個人都有份</h3><p>選 4 題或 8 題接龍，紅框走到誰，就由誰回答。輸入稱呼，畫面會直接點名。</p></div>
+    <div><h3>用動作代替說話</h3><p>不方便說話的人，可以指方向、舉牌、拍手或出拳。能坐著做的，就坐著做。</p></div>
+    <div><h3>說錯是正常的</h3><p>說錯時請全班一起說一次正確答案，不要單獨點出是誰錯。</p></div>
+  </div>
+  <h2>參考文獻</h2><ol class="refs" id="refs"></ol>
+  <p class="src">文獻資料取自 PubMed（Stroop 1935 除外）。</p>
+</div></section>
+<div id="toast" role="status" hidden></div>
+<script src="lib/pptxgen.bundle.js"></script>
+<script src="lib/mp4-muxer.js"></script>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
