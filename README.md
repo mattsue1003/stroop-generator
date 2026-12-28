@@ -7,3 +7,5 @@
 這是團體活動教材，不是標準化測驗，不能用來篩檢或診斷。
 
 使用的函式庫：[PptxGenJS](https://github.com/gitbrent/PptxGenJS)（MIT）、[mp4-muxer](https://github.com/Vanilagy/mp4-muxer)（MIT）。
+
+背景音樂：Funkorama、Wholesome、Chill Wave，作者 Kevin MacLeod（[incompetech.com](https://incompetech.com)），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，已剪成可循環的段落。使用時請標示出處。

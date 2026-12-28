@@ -55,6 +55,11 @@
         <label>副標題<input id="sub" autocomplete="off"></label>
         <label>單位或帶領者<input id="org" autocomplete="off" placeholder="例如：幸福社區據點"></label>
       </fieldset>
+      <fieldset><legend>背景音樂</legend>
+        <div class="seg two" id="music" role="group" aria-label="背景音樂"></div>
+        <label class="rng" id="mvolL">音樂音量 <output id="mvolO"></output><input type="range" id="mvol" min="10" max="100" step="5"></label>
+        <p class="hint">點一下會試聽 8 秒。播放和 MP4 都會有音樂，公布答案時會自動變小聲。</p>
+      </fieldset>
       <fieldset><legend>畫面</legend>
         <div class="sw" id="theme" role="group" aria-label="底色"></div>
         <div id="colorSet"><div class="chips" id="colors" role="group" aria-label="字色玩法使用的顏色"></div>
@@ -71,6 +76,7 @@
           <span id="pos"></span>
           <div class="score" id="score"></div>
           <label class="tog"><input type="checkbox" id="manual">我按才揭曉</label>
+          <label class="tog"><input type="checkbox" id="mus">音樂</label>
           <button id="full">全螢幕</button>
         </div>
       </div>
@@ -80,12 +86,13 @@
       <div class="film" id="film"></div>
 
       <div class="out">
-        <div><h3>可編輯的 PPT</h3><p>文字、色塊、圖片都是獨立物件，可以直接改字、換圖。內建進場動畫與倒數條。</p>
+        <div><h3>可編輯的 PPT</h3><p>文字、色塊、圖片都是獨立物件，可以直接改字、換圖。內建進場動畫與倒數條，沒有背景音樂。</p>
           <label class="tog"><input type="checkbox" id="pptAuto">時間到自動換頁</label>
           <button class="btn main" id="dlP">下載 PPT</button></div>
-        <div><h3>MP4 影片</h3><p>有動畫、倒數和提示音，可以直接上傳 YouTube。製作時請讓這個分頁保持開啟。</p>
+        <div><h3>MP4 影片</h3><p>有動畫、背景音樂和提示音，可以直接上傳 YouTube。製作時請讓這個分頁保持開啟。</p>
           <div class="seg" id="vh" role="group" aria-label="影片畫質"><button data-v="1080">1080p 清晰</button><button data-v="720">720p 較快</button></div>
-          <button class="btn main" id="dlV">製作 MP4</button></div>
+          <button class="btn main" id="dlV">製作 MP4</button>
+          <div id="creditP"><p class="hint">音樂可以免費使用，上傳 YouTube 時請把這行貼到說明欄：</p><p class="credit" id="credit"></p><button type="button" class="btn" id="copyC">複製音樂出處</button></div></div>
         <div class="prog" id="prog" hidden role="status"><div><i></i></div><span></span><button class="btn" id="cancel">取消</button></div>
       </div>
       <fieldset class="mine"><legend>自己的圖片</legend>

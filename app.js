@@ -31,7 +31,7 @@ $('facts').append(...FACTS.map(([h, t, d, s, doi]) => mk('div', {}, mk('h3', { t
 $('refs').append(...REFS.map(([t, d]) => mk('li', {}, t + ' ', mk('a', { href:DOI(d), target:'_blank', rel:'noopener', textContent:d }))));
 
 /* ---------- 狀態 ---------- */
-const DEF = { types:['color'], sec:5, ans:3, count:10, grid:1, same:.2, who:'all', teams:['A 隊', 'B 隊'], names:[], title:'忍住！別說錯', sub:'Stroop 抑制功能動腦遊戲', org:'', theme:'white', colors:['紅', '黃', '藍', '綠'], cover:true, info:true, rules:true, end:true, sound:true, pptAuto:true, vh:1080, manual:false, pics:[], imgs:{}, edits:{}, seed:'s1' };
+const DEF = { types:['color'], sec:5, ans:3, count:10, grid:1, same:.2, who:'all', teams:['A 隊', 'B 隊'], names:[], title:'忍住！別說錯', sub:'Stroop 抑制功能動腦遊戲', org:'', theme:'white', colors:['紅', '黃', '藍', '綠'], cover:true, info:true, rules:true, end:true, sound:true, music:'funk', mvol:60, pptAuto:true, vh:1080, manual:false, pics:[], imgs:{}, edits:{}, seed:'s1' };
 const PRE = {
   '失智友善・幼兒':{ sec:8, ans:4, grid:1, same:.5, count:10 },
   '樂齡團體':{ sec:5, ans:3, grid:1, same:.2, count:10 },
@@ -39,7 +39,7 @@ const PRE = {
   '高手挑戰':{ sec:2.5, ans:2, grid:1, same:0, count:10 } };
 const KEY = 'stroop-lesson-v1';
 let C = structuredClone(DEF); try { Object.assign(C, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
-C.manual = false;   // 每次打開都是時間到自動公布答案；「我按才揭曉」只在這次有效
+if (C.music !== 'off' && !MUSIC[C.music]) C.music = DEF.music; C.manual = false;   // 每次打開都是時間到自動公布答案；「我按才揭曉」只在這次有效
 C.types = C.types.filter(t => TYPES[t]); if (!C.types.length) C.types = [...DEF.types];
 if (C.types.length > 1) { C.types = [C.types[0]]; C.count = Math.max(C.count, 10); }   // 舊版可以複選，現在一次一種
 let saveT, warned = false; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (_) { if (!warned) { warned = true; toast('圖片太多，重新整理後可能不會保留，請先下載'); } } }, 300); };
@@ -67,6 +67,7 @@ function syncUI(){
   for (const b of $('colors').children) b.setAttribute('aria-pressed', String(C.colors.includes(b.dataset.v)));
   for (const b of $('types').children) b.setAttribute('aria-pressed', String(C.types.includes(b.dataset.v)));
   $('tyCount').textContent = `一次玩一種，現在選的是「${TYPES[C.types[0]].name}」`; $('colorSet').hidden = !['color', 'switch'].includes(C.types[0]); score(); pics();
+  const on = !!MUSIC[C.music]; for (const b of $('music').children) b.setAttribute('aria-pressed', String(b.dataset.v === C.music)); $('mvol').value = C.mvol; $('mvolO').textContent = C.mvol + '%'; $('mvolL').hidden = $('creditP').hidden = !on; $('mus').checked = on; if (on) $('credit').textContent = musicCredit(C.music);
 }
 const set = (o, keep = true) => { Object.assign(C, o); syncUI(); rebuild(keep); };
 for (const k of ['sec', 'ans', 'count']) $(k).oninput = e => set({ [k]:+e.target.value });
@@ -84,6 +85,19 @@ $('shuffle').onclick = () => { stop(); C.seed = 's' + Date.now().toString(36); s
 /* 玩法卡：每張都是真的小動畫 */
 const tiles = Object.entries(TYPES).map(([k, D]) => { const c = mk('canvas', { width:480, height:330 }), b = mk('button', { type:'button', onclick:() => { if (C.types[0] === k) return; stop(); set({ types:[k] }, false); } }, c, mk('div', {}, mk('b', { textContent:D.name }), mk('small', { textContent:D.cue }))); b.dataset.v = k; $('types').append(b); return { k, c, n:0, at:-1, vis:true }; });
 const tileIO = new IntersectionObserver(es => es.forEach(e => { tiles.find(x => x.c === e.target).vis = e.isIntersecting; })); tiles.forEach(x => tileIO.observe(x.c));
+/* ---------- 背景音樂 ---------- */
+let bg = null, bgLoad = null, trial = 0;   // bg＝目前接上喇叭的那首
+const actx = () => { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; };
+function bgm(){
+  const k = MUSIC[C.music] ? C.music : null, want = !!k && (playing && !busy || trial > performance.now());
+  if (bg && bg.k !== k) { const o = bg; bg = null; o.g.gain.setTargetAtTime(0, ac.currentTime, .08); o.s.stop(ac.currentTime + .5); }
+  if (want && !bg && bgLoad !== k) { bgLoad = k; bgmBuffer(actx(), k).then(b => { if (C.music !== k) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(ac.destination); s.start(); bg = { k, s, g, v:-1 }; }).catch(() => toast('音樂沒有載入，請檢查網路')).finally(() => { if (bgLoad === k) bgLoad = null; }); }
+  if (bg) { const v = want ? bgmVol(C) : 0; if (v !== bg.v) { bg.v = v; bg.g.gain.cancelScheduledValues(ac.currentTime); bg.g.gain.setTargetAtTime(v, ac.currentTime, want ? .15 : .1); } }
+}
+const pickMusic = k => { set({ music:k }); trial = k === 'off' || playing ? 0 : performance.now() + 8000; if (trial) actx(); };
+$('music').append(...[...Object.entries(MUSIC).map(([k, [n]]) => [k, n]), ['off', '不要音樂']].map(([k, n]) => { const b = mk('button', { type:'button', textContent:n, onclick:() => pickMusic(k) }); b.dataset.v = k; return b; }));
+$('mvol').oninput = e => set({ mvol:+e.target.value }); let lastM = MUSIC[C.music] ? C.music : 'funk'; $('mus').onchange = e => { if (!e.target.checked) lastM = C.music; set({ music:e.target.checked ? lastM : 'off' }); };
+$('copyC').onclick = async () => { try { await navigator.clipboard.writeText($('credit').textContent); toast('已複製，貼到 YouTube 說明欄就可以'); } catch (_) { const r = document.createRange(); r.selectNodeContents($('credit')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('已選取這行字，請按複製'); } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tileDraw(o, now, i){
   const cyc = 3.2, lt = now / 1000 + i * .31, n = calm ? 0 : Math.floor(lt / cyc), tt = calm ? 2 : lt % cyc; if (!calm && tt > .9 && o.at === n) return; if (calm && o.at === 0) return; if (tt > .9) o.at = n;
@@ -91,7 +105,7 @@ function tileDraw(o, now, i){
   const x = o.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); const s = 480 / 1560; x.setTransform(s, 0, 0, s, -180 * s, -4 * s); drawPage(x, o.p, tt, 'white');
 }
 /* ---------- 播放器 ---------- */
-let ac = null; const beep = k => { if (!C.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); sfx(ac, ac.destination, k, ac.currentTime + .01); } catch (_) {} };
+let ac = null; const beep = k => { if (k === 'ding' && bg?.v > 0) duck(bg.g.gain, bg.v, ac.currentTime + .01); if (!C.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); sfx(ac, ac.destination, k, ac.currentTime + .01); } catch (_) {} };
 function paint(){ const p = deck[cur]; if (!p) return; const still = editing ? phase : !playing && t === 0 ? 'q' : null; drawPage(cx, p, t, C.theme, still);
   $('pos').textContent = `${cur + 1} / ${deck.length}`; $('play').textContent = playing ? (hold ? (p.kind === 'q' && t < p.think ? '揭曉答案' : '繼續') : '暫停') : '播放'; selBox(); }
 function goto(i, keepPlay){ closeInl(); cur = Math.max(0, Math.min(deck.length - 1, i)); t = 0; hold = false; selId = null; phase = 'q'; if (!keepPlay) playing = false; if (editing) panel(); mark(); paint(); }
@@ -100,7 +114,7 @@ function toggle(){ if (editing) $('edit').click(); if (!playing) { if (cur === d
   else if (hold) advance(); else playing = false; paint(); }
 function advance(){ const p = deck[cur]; hold = false; if (p.kind === 'q' && t < p.think) { t = p.think; beep('ding'); } else if (cur < deck.length - 1) goto(cur + 1, true); else { playing = false; } paint(); }
 function step(now){
-  requestAnimationFrame(step); tiles.forEach((o, i) => o.vis && tileDraw(o, now, i));
+  requestAnimationFrame(step); bgm(); tiles.forEach((o, i) => o.vis && tileDraw(o, now, i));
   if (!playing || busy) { last = now; return; }
   const p = deck[cur], dt = Math.min(.1, (now - last) / 1000), a = t; last = now;
   if (hold) return; t += dt; for (const [s, k] of pageSounds(p)) if (s > a && s <= t && !(C.manual && k === 'ding')) beep(k);
@@ -142,6 +156,7 @@ function selBox(){ const s = $('sel'), e = editing && sel(), g = geo(); s.hidden
 let hov = null;
 function boxes(g = geo()){
   const L = $('boxes'); L.hidden = !editing; if (!editing) return L.replaceChildren();
+  const sig = JSON.stringify([g, cur, phase, deck[cur].els.filter(shown).map(e => [e.id, e.x, e.y, e.w, e.h])]); if (sig === L.sig && L.firstChild) return hot(); L.sig = sig;   // 位置沒變就不重畫，叉叉才不會按到一半消失
   const used = [], out = [];
   for (const e of deck[cur].els.filter(shown)) {
     const f = mk('div', { className:'bx' }), small = e.w * g.k < 56 || e.h * g.k < 34, b = mk('button', { type:'button', className:'x' + (small ? ' small' : ''), title:'移除', onmousedown:v => v.preventDefault(), onclick:v => { v.stopPropagation(); remove(e.id); } });

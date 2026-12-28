@@ -168,7 +168,8 @@ function coverEls(cfg){
 function endEls(cfg){
   return [T('結尾標題', '今天辛苦了', 130, 210, 1660, 220, 160, { color:'@ink', anim:'pop' }),
     T('結尾提問', '哪一題最容易答錯？\n生活中有沒有「想停卻停不下來」的時候？', 160, 480, 1600, 260, 68, { color:'@accent', anim:'up', from:.5 }),
-    T('結尾單位', cfg.org, 130, 860, 1660, 80, 42, { color:'@sub', bold:false, anim:'fade', from:.9 })];
+    T('結尾單位', cfg.org, 130, 860, 1660, 80, 42, { color:'@sub', bold:false, anim:'fade', from:.9 }),
+    ...(MUSIC[cfg.music] ? [T('音樂出處', `音樂：${MUSIC[cfg.music][1]}，Kevin MacLeod（incompetech.com），CC BY 4.0`, 130, 985, 1660, 50, 30, { color:'@sub', bold:false, anim:'fade', from:1.2, vid:true })] : [])];
 }
 function rulePage(ty, D, gen){
   const q = gen('demo', { w:760, h:520 }, false), els = [
@@ -249,6 +250,15 @@ function drawPage(x, p, t, theme, still){
 }
 /* ---------- 音效：播放與 MP4 共用 ---------- */
 function pageSounds(p){ const s = []; if (p.kind === 'q') { s.push([.05, 'pop']); if (p.beat) for (let i = 1; i * p.beat < p.think - .01; i++) s.push([i * p.beat, 'beat']); else for (let i = 3; i >= 1; i--) if (p.think - i > .6) s.push([p.think - i, 'tick']); s.push([p.think, 'ding']); } else s.push([.05, 'soft']); return s; }
+/* ---------- 背景音樂（Kevin MacLeod，CC BY 4.0；檔案在 music/，要用時才載入） ---------- */
+const MUSIC = { funk:['活潑放克', 'Funkorama'], warm:['溫暖輕快', 'Wholesome'], chill:['輕鬆自在', 'Chill Wave'] };
+const musicCredit = k => `Music: "${MUSIC[k][1]}" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ (edited to loop)`;
+const bgmVol = c => c.mvol / 100 * .8;
+async function bgmBuffer(ac, k){
+  if (!window.BGM?.[k]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `music/${k}.js`; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('音樂沒有載入')); }; document.head.append(s); });
+  const b = atob(BGM[k].split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return ac.decodeAudioData(u.buffer);
+}
+const duck = (g, v, at) => { g.setTargetAtTime(v * .35, at, .04); g.setTargetAtTime(v, at + .9, .25); };   // 公布答案時音樂先變小聲
 function sfx(ac, out, kind, at){
   const note = (f, d, len, v, ty = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0, at + d); g.gain.linearRampToValueAtTime(v, at + d + .008); g.gain.exponentialRampToValueAtTime(.0008, at + d + len); o.connect(g).connect(out); o.start(at + d); o.stop(at + d + len + .02); };
   ({ pop:() => { note(520, 0, .12, .16, 'triangle'); note(780, .05, .12, .12, 'triangle'); }, beat:() => { note(880, 0, .09, .22, 'triangle'); }, tick:() => note(1150, 0, .05, .13, 'triangle'), ding:() => { note(784, 0, .5, .18); note(1175, .1, .7, .18); }, soft:() => { note(392, 0, .5, .1); note(587, .08, .6, .08); } })[kind]();
