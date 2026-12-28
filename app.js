@@ -94,7 +94,7 @@ function tileDraw(o, now, i){
 let ac = null; const beep = k => { if (!C.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); sfx(ac, ac.destination, k, ac.currentTime + .01); } catch (_) {} };
 function paint(){ const p = deck[cur]; if (!p) return; const still = editing ? phase : !playing && t === 0 ? 'q' : null; drawPage(cx, p, t, C.theme, still);
   $('pos').textContent = `${cur + 1} / ${deck.length}`; $('play').textContent = playing ? (hold ? (p.kind === 'q' && t < p.think ? '揭曉答案' : '繼續') : '暫停') : '播放'; selBox(); }
-function goto(i, keepPlay){ cur = Math.max(0, Math.min(deck.length - 1, i)); t = 0; hold = false; selId = null; phase = 'q'; if (!keepPlay) playing = false; if (editing) panel(); mark(); paint(); }
+function goto(i, keepPlay){ closeInl(); cur = Math.max(0, Math.min(deck.length - 1, i)); t = 0; hold = false; selId = null; phase = 'q'; if (!keepPlay) playing = false; if (editing) panel(); mark(); paint(); }
 function stop(){ playing = false; hold = false; paint(); }
 function toggle(){ if (editing) $('edit').click(); if (!playing) { if (cur === deck.length - 1 && t >= deck[cur].dur - .05) goto(0); playing = true; hold = false; last = performance.now(); if (t === 0) beep('soft'); }
   else if (hold) advance(); else playing = false; paint(); }
@@ -114,6 +114,7 @@ const pl = $('player'), isMax = () => pl.classList.contains('max');
 $('full').onclick = async () => { if (isMax()) { pl.classList.remove('max'); if (document.fullscreenElement) document.exitFullscreen(); } else { pl.classList.add('max'); try { await pl.requestFullscreen(); } catch (_) {} } $('full').textContent = isMax() ? '離開全螢幕' : '全螢幕'; };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { pl.classList.remove('max'); $('full').textContent = '全螢幕'; } });
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
+  if (editing && selId && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); return remove(selId); }
   if (e.key === 'Escape' && isMax()) { pl.classList.remove('max'); $('full').textContent = '全螢幕'; }
   if (e.target.tagName === 'BUTTON' && e.key === ' ' && !isMax()) return;
   if (e.key === ' ') { e.preventDefault(); toggle(); } else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); $('next').click(); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('prev').click(); } });
@@ -131,18 +132,54 @@ const hist = []; const snap = () => { hist.push(JSON.stringify(C.edits)); if (hi
 const EB = () => { const k = deck[cur].key; return C.edits[k] ||= { set:{}, del:[], add:[] }; };
 const sel = () => deck[cur]?.els.find(e => e.id === selId);
 function put(o){ const E = EB(), a = E.add.find(e => e.id === selId); if (a) Object.assign(a, o); else E.set[selId] = { ...E.set[selId], ...o }; rebuild(); }
-$('undo').onclick = () => { if (!hist.length) return toast('沒有可以復原的編輯'); C.edits = JSON.parse(hist.pop()); selId = null; rebuild(); if (editing) panel(); };
-$('edit').onclick = () => { editing = !editing; playing = false; hold = false; selId = null; phase = 'q'; t = 0; $('edit').setAttribute('aria-pressed', String(editing)); $('edit').textContent = editing ? '完成編輯' : '編輯這一頁'; $('editor').hidden = !editing; if (editing) panel(); paint(); };
-function selBox(){ const s = $('sel'), e = editing && sel(); s.hidden = !e; if (!e) return; const c = $('cv').getBoundingClientRect(), k = c.width / VW; Object.assign(s.style, { left:e.x * k + 'px', top:e.y * k + 'px', width:e.w * k + 'px', height:e.h * k + 'px' }); }
+$('undo').onclick = () => { closeInl(); if (!hist.length) return toast('沒有可以復原的編輯'); C.edits = JSON.parse(hist.pop()); selId = null; rebuild(); if (editing) panel(); };
+$('edit').onclick = () => { closeInl(); editing = !editing; playing = false; hold = false; selId = null; phase = 'q'; t = 0; $('edit').setAttribute('aria-pressed', String(editing)); $('edit').textContent = editing ? '完成編輯' : '編輯這一頁'; $('editor').hidden = !editing; if (editing) panel(); paint(); };
+const shown = a => (!a.when || a.when === phase) && a.to == null;
+const geo = () => { const c = $('cv').getBoundingClientRect(), o = $('stage').getBoundingClientRect(); return { k:c.width / VW, l:c.left - o.left, t:c.top - o.top, W:o.width, H:o.height }; };
+const place = (n, e, g) => Object.assign(n.style, { left:g.l + e.x * g.k + 'px', top:g.t + e.y * g.k + 'px', width:e.w * g.k + 'px', height:e.h * g.k + 'px' });
+function selBox(){ const s = $('sel'), e = editing && sel(), g = geo(); s.hidden = !e; if (e) place(s, e, g); boxes(g); if (inl) inlFit(); }
+/* 編輯時每個方塊都有虛線框，右上角有叉叉；太小的方塊等滑鼠移過去或點選後才出現叉叉，免得擠成一團 */
+let hov = null;
+function boxes(g = geo()){
+  const L = $('boxes'); L.hidden = !editing; if (!editing) return L.replaceChildren();
+  const used = [], out = [];
+  for (const e of deck[cur].els.filter(shown)) {
+    const f = mk('div', { className:'bx' }), small = e.w * g.k < 56 || e.h * g.k < 34, b = mk('button', { type:'button', className:'x' + (small ? ' small' : ''), title:'移除', onmousedown:v => v.preventDefault(), onclick:v => { v.stopPropagation(); remove(e.id); } });
+    b.dataset.id = e.id; b.setAttribute('aria-label', '移除' + (e.type === 'text' ? '文字「' + e.text + '」' : e.type === 'img' ? '圖片' : '色塊')); place(f, e, g);
+    let x = Math.max(0, Math.min(g.W - 32, g.l + (e.x + e.w) * g.k - 16)), y = Math.max(0, Math.min(g.H - 32, g.t + e.y * g.k - 16));
+    if (!small) { while (x > 34 && used.some(u => Math.abs(u[0] - x) < 32 && Math.abs(u[1] - y) < 32)) x -= 34; used.push([x, y]); }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; out.push(f, b);
+  }
+  L.replaceChildren(...out); hot();
+}
+const hot = () => { for (const b of $('boxes').querySelectorAll('.x')) b.classList.toggle('on', b.dataset.id === selId || b.dataset.id === hov); };
+function remove(id){ closeInl(); snap(); const E = EB(), n = E.add.findIndex(a => a.id === id); if (n >= 0) E.add.splice(n, 1); else E.del.push(id); selId = hov = null; rebuild(); panel(); toast('已移除，按「復原編輯」可以救回來'); }
+/* 點文字方塊，直接在畫面上打字 */
+let inl = null;
+function openInl(){
+  const e = sel(); if (!e || e.type !== 'text' || inl) return; snap();
+  const ta = mk('textarea', { value:e.text, spellcheck:false, rows:1 }); ta.setAttribute('aria-label', '修改文字');
+  inl = { ta, was:e.text, id:e.id, box:mk('div', { id:'inl' }, ta) };
+  ta.oninput = () => { put({ text:ta.value }); const p = $('edText'); if (p) p.value = ta.value; clearTimeout(ta.f); ta.f = setTimeout(() => { fonts(); }, 300); };
+  ta.onkeydown = v => { if (v.key === 'Escape' && !v.isComposing) { v.stopPropagation(); ta.blur(); } };
+  ta.onblur = () => closeInl(); $('stage').append(inl.box); inlFit(); ta.focus(); ta.select();
+}
+function inlFit(){
+  const e = sel(); if (!e) return; const g = geo(), th = THEMES[C.theme], f = fitText(e), pad = (e.pad ?? (e.fill ? 24 : 0)) * g.k; place(inl.box, e, g);
+  Object.assign(inl.box.style, { background:e.fill ? col(e.fill, th) : th.bg, padding:`0 ${pad}px` });
+  Object.assign(inl.ta.style, { font:fnt(f.size * g.k, e.bold), lineHeight:1.25, color:inkOn(e, th), textAlign:e.align || 'center', height:'0' }); inl.ta.style.height = inl.ta.scrollHeight + 'px';
+}
+function closeInl(){ if (!inl) return; const { box, ta, was, id } = inl; inl = null; box.remove(); if (ta.value === was) hist.pop(); else if (!ta.value.trim()) { C.edits = JSON.parse(hist.pop()); remove(id); } }
 new ResizeObserver(selBox).observe($('cv'));
 const ptr = e => { const c = $('cv').getBoundingClientRect(); return [(e.clientX - c.left) / c.width * VW, (e.clientY - c.top) / c.height * VH]; };
 let drag = null;
-$('stage').addEventListener('pointerdown', e => { if (!editing) return; const [x, y] = ptr(e), s = e.target.closest('#sel');
-  if (!s) { const hit = [...deck[cur].els].reverse().filter(a => (!a.when || a.when === phase) && a.to == null && x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h), next = hit.find(a => a.type !== 'rect') || hit[0]; selId = next ? next.id : null; panel(); paint(); if (!next) return; }
+$('stage').addEventListener('pointerdown', e => { if (!editing || e.target.closest('.x, #inl')) return; closeInl(); const [x, y] = ptr(e), s = e.target.closest('#sel');
+  if (!s) { const hit = [...deck[cur].els].reverse().filter(a => shown(a) && x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h), next = hit.find(a => a.type !== 'rect') || hit[0]; selId = next ? next.id : null; panel(); paint(); if (!next) return; }
   const a = sel(); snap(); drag = { x, y, a:{ x:a.x, y:a.y, w:a.w, h:a.h, size:a.size }, rs:e.target.tagName === 'I', id:e.pointerId, moved:false }; $('stage').setPointerCapture(e.pointerId); });
+$('stage').addEventListener('pointermove', e => { if (!editing || drag) return; const [x, y] = ptr(e), m = 16 / geo().k, hit = [...deck[cur].els].reverse().filter(a => shown(a) && x >= a.x - m && x <= a.x + a.w + m && y >= a.y - m && y <= a.y + a.h + m), id = e.target.closest('.x')?.dataset.id || (hit.find(a => a.type !== 'rect') || hit[0])?.id || null; if (id !== hov) { hov = id; hot(); } });
 $('stage').addEventListener('pointermove', e => { if (!drag) return; const [x, y] = ptr(e), dx = x - drag.x, dy = y - drag.y, a = drag.a; if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
   if (drag.rs) { const w = Math.max(40, a.w + dx), k = w / a.w; put({ w:Math.round(w), h:Math.round(Math.max(24, sel().type === 'img' ? a.h * k : a.h + dy)), ...(a.size && dy > 0 ? { size:Math.round(a.size * Math.max(1, Math.min(k, (a.h + dy) / a.h))) } : {}) }); } else put({ x:Math.round(a.x + dx), y:Math.round(a.y + dy) }); });
-for (const ev of ['pointerup', 'pointercancel']) $('stage').addEventListener(ev, () => { if (drag && !drag.moved) hist.pop(); drag = null; });
+for (const ev of ['pointerup', 'pointercancel']) $('stage').addEventListener(ev, () => { const d = drag; drag = null; if (d && !d.moved) { hist.pop(); if (ev === 'pointerup' && !d.rs) openInl(); } });
 function shrink(file, max = 900){ return new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = async () => { try { const i = await loadImg(r.result), s = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = mk('canvas', { width:Math.max(1, Math.round(i.naturalWidth * s)), height:Math.max(1, Math.round(i.naturalHeight * s)) }); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL(/png|webp|svg|gif/.test(file.type) ? 'image/png' : 'image/jpeg', .86)); } catch (e) { no(e); } }; r.readAsDataURL(file); }); }
 async function addImg(file){ const u = await shrink(file), k = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); C.imgs[k] = u; IMG[k] = await loadImg(u); return k; }
 const fileBtn = (txt, fn) => { const i = mk('input', { type:'file', accept:'image/*', onchange:async () => { const f = i.files[0]; if (!f) return; try { await fn(await addImg(f)); } catch (_) { toast('這個圖片檔讀不到，請改用 JPG 或 PNG'); } i.value = ''; } }); i.setAttribute('aria-label', txt); return mk('label', { className:'btn file' }, txt, i); };
@@ -153,7 +190,7 @@ function panel(){
   const addEl2 = o => { snap(); const id = (o.type === 'img' ? '加圖' : '加字') + Date.now().toString(36); EB().add.push({ id, ...o, ...(p.kind === 'q' && phase === 'a' ? { when:'a' } : {}) }); selId = id; rebuild(); panel(); };
   top.append(mk('button', { type:'button', className:'btn', textContent:'加文字', onclick:() => addEl2({ type:'text', text:'輸入文字', x:660, y:460, w:600, h:140, size:80, color:'@ink', anim:'pop' }) }), fileBtn('加圖片', k => addEl2({ type:'img', key:k, x:710, y:300, w:500, h:460, anim:'pop' })),
     mk('button', { type:'button', className:'btn', textContent:'這一頁還原', onclick:() => { snap(); delete C.edits[p.key]; selId = null; rebuild(); panel(); } })); kids.push(top);
-  if (!e) kids.push(mk('p', { textContent:'在上面的畫面點一下文字或圖片，就能修改。拖曳可以移動，拉橘色圓點可以放大縮小。' }));
+  if (!e) kids.push(mk('p', { textContent:'點文字可以直接打字修改，點右上角的叉叉可以移除。拖曳可以移動，拉橘色圓點可以放大縮小。' }));
   else {
     const tools = mk('div', { className:'tools' });
     if (e.type === 'text') {
@@ -162,7 +199,7 @@ function panel(){
       tools.append(mk('div', { className:'dots' }, ...['#1c1d26', '#ffffff', ...Object.values(COLORS)].map(c => { const b = mk('button', { type:'button', onclick:() => { snap(); put({ color:c }); } }); b.setAttribute('aria-label', '文字顏色 ' + c); b.style.background = c; return b; })));
     }
     if (e.type === 'img') tools.append(fileBtn('換成我的圖片', k => { snap(); put({ key:k }); }));
-    tools.append(mk('button', { type:'button', className:'btn', textContent:'刪除', onclick:() => { snap(); const E = EB(), n = E.add.findIndex(a => a.id === selId); if (n >= 0) E.add.splice(n, 1); else E.del.push(selId); selId = null; rebuild(); panel(); } }));
+    tools.append(mk('button', { type:'button', className:'btn', textContent:'刪除', onclick:() => remove(selId) }));
     kids.push(tools);
   }
   box.replaceChildren(...kids);

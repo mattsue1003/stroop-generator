@@ -65,7 +65,7 @@
 
     <div class="stagewrap">
       <div class="player" id="player">
-        <div class="stage" id="stage"><canvas id="cv" width="1920" height="1080" aria-label="教案畫面"></canvas><div id="sel" hidden><i></i></div></div>
+        <div class="stage" id="stage"><canvas id="cv" width="1920" height="1080" aria-label="教案畫面"></canvas><div id="sel" hidden><i></i></div><div id="boxes" hidden></div></div>
         <div class="hud">
           <button id="prev" aria-label="上一頁">上一頁</button><button id="play" class="main">播放</button><button id="next" aria-label="下一頁">下一頁</button>
           <span id="pos"></span>
@@ -74,7 +74,7 @@
           <button id="full">全螢幕</button>
         </div>
       </div>
-      <p class="keys">空白鍵播放或揭曉，左右鍵換頁，Esc 離開全螢幕。</p>
+      <p class="keys">空白鍵播放，左右鍵換頁，Esc 離開全螢幕。想改內容，按「編輯這一頁」。</p>
       <div class="bar"><button id="edit" class="btn">編輯這一頁</button><button id="shuffle" class="btn">重新出題</button><button id="undo" class="btn">復原編輯</button><span id="total"></span></div>
       <div class="editor" id="editor" hidden></div>
       <div class="film" id="film"></div>
