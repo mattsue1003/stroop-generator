@@ -78,8 +78,9 @@ const TYPES = {
       const s = Math.min(b.h * .46, b.w * .3), px = { 左:.03, 右:.97, 上:.5, 下:.5 }[at], py = { 左:.5, 右:.5, 上:.04, 下:.96 }[at], fw = Math.min(b.w, b.h * 2.1), fx = (b.w - fw) / 2;
       return { els:[{ id:'場地', type:'rect', x:fx, y:0, w:fw, h:b.h, r:36, fill:'@soft', stroke:'@line', sw:4, anim:'none' }, P('箭頭', '箭頭' + d, fx + (fw - s) * px, (b.h - s) * py, s, s, { anim:'pop' })],
         answer:at, wrong:d, sig:d + at }; } },
-  daynight:{ steps:['看太陽或月亮', '別照著圖說', '太陽說晚上，月亮說白天'], name:'日夜顛倒', cue:'太陽說「晚上」　月亮說「白天」', rule:'看到太陽說晚上，看到月亮說白天', tip:'規則簡單、不必識字，幼兒園到長者都能玩。', like:'照圖說', src:'Gerstadt 1994',
-    make(r, b){ const s = r() < .5, z = Math.min(b.h, b.w); return { els:[P(s ? '太陽' : '月亮', s ? '太陽' : '月亮', (b.w - z) / 2, (b.h - z) / 2, z, z, { anim:'up' })], answer:s ? '晚上' : '白天', wrong:s ? '白天' : '晚上', sig:'' + s + r().toFixed(1) }; } },
+  daynight:{ steps:['看圖是什麼', '別照著圖說', '說出相反的'], name:'日夜顛倒', cue:'說出「相反」的', rule:'看到圖和字，要說相反的', tip:'三組相反：白天和晚上、晴天和下雨、夏天和冬天。先一起唸一次再開始；太難就先用圖卡複習一組。', like:'照圖說', src:'Gerstadt 1994',
+    make(r, b){ const K = { 白天:['太陽', '晚上'], 晚上:['月亮', '白天'], 晴天:['晴天', '下雨'], 下雨:['下雨', '晴天'], 夏天:['夏天', '冬天'], 冬天:['冬天', '夏天'] }, n = pick(r, Object.keys(K)), [key, ans] = K[n], z = Math.min(b.h * .76, b.w * .9), lh = b.h * .22, lw = Math.min(b.w, lh * 3);
+      return { els:[P('圖片', key, (b.w - z) / 2, 0, z, z, { anim:'up' }), label('字', n, (b.w - lw) / 2, b.h - lh, lw, lh, { anim:'up', from:.15 })], answer:ans, wrong:n, sig:n }; } },
   animal:{ steps:['看兩隻動物', '別選圖比較大的', '說出真的比較大的'], name:'誰才是大個子', cue:'說出「真實世界」比較大的', rule:'不要看圖的大小，想真的動物誰比較大', tip:'答完可以追問：這種動物在哪裡看過？順便聊天。', like:'選圖比較大的', src:'Szűcs 2009',
     make(r, b, c, same){ const N = window.ANIMALS, K = Object.keys(N), x = pick(r, K), y = pick(r, K.filter(k => Math.abs(N[k] - N[x]) >= 3)), hi = N[x] > N[y] ? x : y, lo = hi === x ? y : x;
       const L = r() < .5 ? hi : lo, R = L === hi ? lo : hi, big = same ? hi : lo, hw = b.w / 2, S = Math.min(b.h, hw * .94), s = S * .44;
