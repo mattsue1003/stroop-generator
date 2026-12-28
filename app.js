@@ -39,6 +39,7 @@ const PRE = {
   '高手挑戰':{ sec:2.5, ans:2, grid:1, same:0, count:10 } };
 const KEY = 'stroop-lesson-v1';
 let C = structuredClone(DEF); try { Object.assign(C, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+C.manual = false;   // 每次打開都是時間到自動公布答案；「我按才揭曉」只在這次有效
 C.types = C.types.filter(t => TYPES[t]); if (!C.types.length) C.types = [...DEF.types];
 if (C.types.length > 1) { C.types = [C.types[0]]; C.count = Math.max(C.count, 10); }   // 舊版可以複選，現在一次一種
 let saveT, warned = false; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (_) { if (!warned) { warned = true; toast('圖片太多，重新整理後可能不會保留，請先下載'); } } }, 300); };

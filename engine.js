@@ -180,19 +180,16 @@ function rulePage(ty, D, gen){
     T('提醒', '先一起試一題，慢慢來，答對比答快重要', 110, 950, 1700, 80, 44, { align:'left', color:'@sub', bold:false, anim:'fade', from:4.6 }));
   return { key:'rule/' + ty, kind:'rule', ty, name:D.name + '　規則', dur:8.5, els, note:`規則：${D.rule}\n常見的錯：${D.like}\n帶領提示：${D.tip}` };
 }
-/* 開場說明：兩頁圖文，步驟文字跟著玩法變 */
+/* 開場說明：一頁講完好處和玩法，小字跟著玩法變 */
 function infoPages(ty){
-  const H = t => T('標題', t, 110, 50, 1700, 150, 108, { align:'left', color:'@ink', anim:'left' });
-  const trio = (list, foot) => [...list.flatMap(([key, big, small], i) => { const x = 110 + i * 580, d = .4 + i * 1.3; return [
-    P('插圖' + (i + 1), key, x, 230, 540, 440, { anim:'pop', from:d }),
-    T('重點' + (i + 1), big, x, 690, 540, 110, 80, { color:'@accent', anim:'up', from:d + .2 }),
-    T('說明' + (i + 1), small, x, 800, 540, 80, 46, { color:'@ink', bold:false, anim:'up', from:d + .3 })]; }),
-    T('小提醒', foot, 110, 930, 1700, 90, 50, { fill:'@soft', color:'@ink', r:24, anim:'fade', from:4.4 })];
-  return [
-    { key:'intro/2', kind:'info', name:'有什麼好處', dur:8, note:'這是動腦活動，不是診斷或治療。練習的進步主要出現在練習過的玩法，不要承諾可以預防失智。', els:[
-      H('玩這個，練什麼？'), ...trio([['好處停', '停一下', '先想，再行動'], ['好處聽', '更專心', '聽清楚、看清楚規則'], ['好處笑', '一起笑', '動腦也動嘴巴']], '研究發現：同一種玩法多練幾次，會愈來愈順')] },
-    { key:'intro/3/' + ty, kind:'info', name:'遊戲怎麼玩', dur:8, note:`帶大家一起做一次：${TYPES[ty].steps.join('、')}。`, els:[
-      H('怎麼玩？三個步驟'), ...trio([['步驟看', '1 看', TYPES[ty].steps[0]], ['步驟忍', '2 忍住', TYPES[ty].steps[1]], ['步驟說', ty === 'rps' ? '3 出拳' : '3 說出來', TYPES[ty].steps[2]]], '答錯沒關係，慢慢來，大家一起玩')] }];
+  const st = TYPES[ty].steps, list = [['好處停', '停一下'], ['步驟忍', '動動腦'], ['步驟說', '再行動']];
+  return [{ key:'intro/' + ty, kind:'info', name:'練什麼、怎麼玩', dur:9, note:`帶大家一起做一次：${st.join('、')}。延遲享樂和健康行動是把「先停一下」用在生活裡的提醒；這是動腦活動，不是診斷或治療，不要承諾療效。`, els:[
+    T('標題', '訓練抑制功能', 110, 45, 1700, 150, 112, { color:'@ink', anim:'down' }),
+    ...list.flatMap(([key, big], i) => { const x = 95 + i * 580, d = .4 + i * 1.3; return [
+      P('插圖' + (i + 1), key, x + 15, 205, 540, 440, { anim:'pop', from:d }),
+      T('步驟' + (i + 1), big, x, 655, 570, 125, 92, { color:'@accent', anim:'up', from:d + .2 }),
+      T('玩法' + (i + 1), st[i], x, 785, 570, 80, 50, { color:'@ink', bold:false, anim:'up', from:d + .3 })]; }),
+    T('好處', '幫助我們延遲享樂，展開健康行動', 110, 910, 1700, 115, 62, { fill:'@soft', color:'@ink', r:24, anim:'fade', from:4.4 })] }];
 }
 
 /* ---------- 繪圖 ---------- */
