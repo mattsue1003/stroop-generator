@@ -169,7 +169,7 @@ function endEls(cfg){
   return [T('結尾標題', '今天辛苦了', 130, 210, 1660, 220, 160, { color:'@ink', anim:'pop' }),
     T('結尾提問', '哪一題最容易答錯？\n生活中有沒有「想停卻停不下來」的時候？', 160, 480, 1600, 260, 68, { color:'@accent', anim:'up', from:.5 }),
     T('結尾單位', cfg.org, 130, 860, 1660, 80, 42, { color:'@sub', bold:false, anim:'fade', from:.9 }),
-    ...(MUSIC[cfg.music] ? [T('音樂出處', `音樂：${MUSIC[cfg.music][1]}，Kevin MacLeod（incompetech.com），CC BY 4.0`, 130, 985, 1660, 50, 30, { color:'@sub', bold:false, anim:'fade', from:1.2, vid:true })] : [])];
+    ...(MUSIC[cfg.music] ? [T('音樂出處', MUSIC[cfg.music][2] ? musicCredit(cfg.music) : `音樂：${MUSIC[cfg.music][1]}，Kevin MacLeod（incompetech.com），CC BY 4.0`, 130, 985, 1660, 50, 30, { color:'@sub', bold:false, anim:'fade', from:1.2, vid:true })] : [])];
 }
 function rulePage(ty, D, gen){
   const q = gen('demo', { w:760, h:520 }, false), els = [
@@ -250,9 +250,10 @@ function drawPage(x, p, t, theme, still){
 }
 /* ---------- 音效：播放與 MP4 共用 ---------- */
 function pageSounds(p){ const s = []; if (p.kind === 'q') { s.push([.05, 'pop']); if (p.beat) for (let i = 1; i * p.beat < p.think - .01; i++) s.push([i * p.beat, 'beat']); else for (let i = 3; i >= 1; i--) if (p.think - i > .6) s.push([p.think - i, 'tick']); s.push([p.think, 'ding']); } else s.push([.05, 'soft']); return s; }
-/* ---------- 背景音樂（Kevin MacLeod，CC BY 4.0；檔案在 music/，要用時才載入） ---------- */
-const MUSIC = { funk:['活潑放克', 'Funkorama'], warm:['溫暖輕快', 'Wholesome'], chill:['輕鬆自在', 'Chill Wave'] };
-const musicCredit = k => `Music: "${MUSIC[k][1]}" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ (edited to loop)`;
+/* ---------- 背景音樂（檔案在 music/，要用時才載入；其餘為 Kevin MacLeod，CC BY 4.0） ---------- */
+/* 第三欄有值＝自行編曲演奏的老歌（曲：鄧雨賢，1944 年過世；不含歌詞、不用現成錄音） */
+const MUSIC = { wang:['望春風', '望春風', 1], four:['四季紅', '四季紅', 1], funk:['活潑放克', 'Funkorama'], warm:['溫暖輕快', 'Wholesome'], chill:['輕鬆自在', 'Chill Wave'], care:['無憂無慮', 'Carefree'], riley:['快樂散步', 'Life of Riley'] };
+const musicCredit = k => MUSIC[k][2] ? `音樂：〈${MUSIC[k][1]}〉，鄧雨賢作曲，自行重新編曲（純演奏，無歌詞）` : `Music: "${MUSIC[k][1]}" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ (edited to loop)`;
 const bgmVol = c => c.mvol / 100 * .8;
 async function bgmBuffer(ac, k){
   if (!window.BGM?.[k]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `music/${k}.js`; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('音樂沒有載入')); }; document.head.append(s); });

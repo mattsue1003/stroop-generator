@@ -8,4 +8,6 @@
 
 使用的函式庫：[PptxGenJS](https://github.com/gitbrent/PptxGenJS)（MIT）、[mp4-muxer](https://github.com/Vanilagy/mp4-muxer)（MIT）。
 
-背景音樂：Funkorama、Wholesome、Chill Wave，作者 Kevin MacLeod（[incompetech.com](https://incompetech.com)），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，已剪成可循環的段落。使用時請標示出處。
+背景音樂：〈望春風〉〈四季紅〉由鄧雨賢（1906–1944）作曲，自行重新編曲成純演奏版，沒有歌詞，也沒有使用任何現成錄音。
+
+Funkorama、Wholesome、Chill Wave、Carefree、Life of Riley，作者 Kevin MacLeod（[incompetech.com](https://incompetech.com)），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，已剪成可循環的段落。使用時請標示出處。
